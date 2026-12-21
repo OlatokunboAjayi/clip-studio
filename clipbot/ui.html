@@ -83,7 +83,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
     <label class="f">Your sounds</label>
     <div class="lib" id="musiclib"></div><div class="row" style="margin-top:8px"><button class="g" id="addmusic">+ Add audio files</button><input type="file" id="musicfile" accept="audio/*,video/*" multiple hidden></div>
     <label class="f" for="deftrack">Default sound for new clips</label><select id="deftrack" style="width:100%"></select>
-    <label class="row" style="margin-top:12px"><input type="checkbox" id="soundonly"> Sound only: replace the video's own audio (for edits, montages, gameplay)</label>
+    <label style="margin-top:12px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="soundonly" style="margin-top:3px"> <span>Sound only: replace the video's own audio (for edits, montages, gameplay)</span></label>
     <label class="f" for="vol">Music volume under the voice: <span id="volv"></span></label><input type="range" id="vol" min="8" max="30" step="1" style="width:100%;direction:rtl">
     <label class="row" style="margin-top:12px"><input type="checkbox" id="sfxon"> Meme sound effects on the hook and the big moment</label>
     <label class="f">Sound effects</label><div class="lib" id="sfxlib"></div>
@@ -201,7 +201,7 @@ const fmt=s=>s?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'';
 async function soundSearch(q){$('#sq').value=q;$('#sres').innerHTML='<div class="card"><div class="st">Searching…</div><div class="bar"><i></i></div></div>';
   try{const r=await api('/api/sounds/search?q='+encodeURIComponent(q));
     $('#sres').innerHTML=r.results.length?r.results.map((x,i)=>`<div class="card" style="display:flex;gap:12px;align-items:center;padding:12px">
-      ${x.thumb?`<img src="${esc(x.thumb)}" alt="" style="width:72px;height:54px;object-fit:cover;border-radius:8px;flex:none">`:''}
+      ${x.thumb?`<img src="${esc(x.thumb)}" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:10px;flex:none">`:`<div aria-hidden="true" style="width:54px;height:54px;border-radius:10px;flex:none;display:grid;place-items:center;background:${x.source==='SoundCloud'?'#2a1a10':'#1d1d10'};color:var(--acc);font-size:22px">♪</div>`}
       <div style="flex:1;min-width:0"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.title)}</div>
       <div class="st" style="color:var(--mute);font-size:13px">${esc(x.by)} · ${x.source} ${fmt(x.dur)}</div></div>
       <button class="b" data-u="${esc(x.url)}" onclick="addFound(this)">Add</button></div>`).join(''):'<div class="empty">No sounds found. Try other words.</div>'}

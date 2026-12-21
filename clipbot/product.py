@@ -1,4 +1,4 @@
-﻿"""Clip Studio product layer: where a buyer's data lives, their settings, and the engine config.
+"""Clip Studio product layer: where a buyer's data lives, their settings, and the engine config.
 
 Everything a buyer owns sits in one folder (DATA): settings.json, their music, their clips.
 Nothing here points at the seller's accounts.
@@ -14,7 +14,7 @@ from pathlib import Path
 from . import config as cfgmod
 
 APP = "Clip Studio"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 PKG = Path(__file__).resolve().parent
 ASSETS = PKG / "assets"
 
@@ -68,9 +68,43 @@ def load_settings() -> dict:
     return s
 
 
+SECRETS = ("uploadpost_key", "ai_key", "license_key")
+MASK = "\u2022" * 4  # written as an escape so no editor or shell can mangle it again
+
+
+def _clean(k: str, v, cur: dict):
+    """Coerce one incoming setting to its type and a sane range. Returns (ok, value)."""
+    d = DEFAULT_SETTINGS[k]
+    try:
+        if isinstance(d, bool):
+            return True, bool(v)
+        if isinstance(d, int):
+            lo, hi = {"clips_per_video": (1, 12), "min_seconds": (8, 60), "max_seconds": (12, 90),
+                      "music_volume": (0, 40)}.get(k, (0, 10**6))
+            return True, max(lo, min(hi, int(float(v))))
+        if isinstance(d, list):
+            return True, [str(x) for x in v][:20] if isinstance(v, list) else cur[k]
+        v = "" if v is None else str(v).strip()
+        if k in SECRETS and v.startswith(MASK):
+            return False, None  # the browser echoed the mask back: keep the real key
+        if k == "caption_color" and not (len(v) == 7 and v.startswith("#")):
+            return False, None
+        if k == "whisper_model" and v not in ("tiny", "base", "small", "medium"):
+            return False, None
+        return True, v[:500]
+    except (TypeError, ValueError):
+        return False, None
+
+
 def save_settings(patch: dict) -> dict:
     s = load_settings()
-    s.update({k: v for k, v in patch.items() if k in DEFAULT_SETTINGS})
+    for k, v in patch.items():
+        if k in DEFAULT_SETTINGS:
+            ok, val = _clean(k, v, s)
+            if ok:
+                s[k] = val
+    if s["min_seconds"] >= s["max_seconds"]:
+        s["max_seconds"] = min(90, s["min_seconds"] + 10)
     tmp = settings_path().with_suffix(".tmp")
     tmp.write_text(json.dumps(s, indent=1), encoding="utf-8")
     tmp.replace(settings_path())
@@ -80,9 +114,9 @@ def save_settings(patch: dict) -> dict:
 def public_settings(s: dict) -> dict:
     """Settings for the browser: secrets masked."""
     out = dict(s)
-    for k in ("uploadpost_key", "ai_key", "license_key"):
+    for k in SECRETS:
         v = out.get(k) or ""
-        out[k] = ("â€¢â€¢â€¢â€¢" + v[-4:]) if v else ""
+        out[k] = (MASK + v[-4:]) if v else ""
     return out
 
 
@@ -132,7 +166,7 @@ FFMPEG_URLS = {
 def _download(urls: list[str], dest: Path) -> None:
     import requests
     last = None
-    for attempt in range(3):
+    for _ in range(3):
         for url in urls:
             try:
                 with requests.get(url, stream=True, timeout=120) as r:

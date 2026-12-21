@@ -1,4 +1,4 @@
-﻿"""FFmpeg render: segments -> face-tracked 9:16 -> animated captions -> -14 LUFS audio."""
+"""FFmpeg render: segments -> face-tracked 9:16 -> animated captions -> -14 LUFS audio."""
 from __future__ import annotations
 
 import json

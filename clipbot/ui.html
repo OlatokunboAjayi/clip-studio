@@ -1,241 +1,561 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Clip Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FFE600'/%3E%3Ctext x='13' y='47' font-family='Impact,sans-serif' font-size='38' fill='%23111114'%3EC.%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg:#0d0d10;--panel:#16161b;--line:#26262e;--text:#f3f3f5;--mute:#9a9aa6;--acc:#ffe600;--acc2:#7cffb2;--bad:#ff5d5d;--r:14px}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,Segoe UI,Inter,Roboto,sans-serif}
-header{display:flex;align-items:center;gap:18px;padding:16px 28px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(13,13,16,.92);backdrop-filter:blur(8px);z-index:5}
-.logo{font-weight:900;font-size:20px;letter-spacing:-.5px}.logo b{color:var(--acc)}
-nav{display:flex;gap:6px}nav button{background:none;border:0;color:var(--mute);font:inherit;font-weight:600;padding:8px 14px;border-radius:10px;cursor:pointer}
-nav button.on{background:var(--panel);color:var(--text)}nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.sp{flex:1}.pill{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--panel);color:var(--mute)}
-.pill.ok{color:#111;background:var(--acc2)}
-main{max-width:1180px;margin:0 auto;padding:28px}section{display:none}section.on{display:block}
-h2{font-size:22px;margin:0 0 6px}p.sub{color:var(--mute);margin:0 0 20px}
-.drop{border:2px dashed #3a3a46;border-radius:20px;padding:54px 20px;text-align:center;cursor:pointer;transition:.15s;background:var(--panel)}
-.drop:hover,.drop.over{border-color:var(--acc);background:#1b1b10}.drop h3{margin:8px 0 4px;font-size:20px}.drop .big{font-size:42px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-input[type=text],input[type=password],input[type=url],input[type=number],select,textarea{background:#101014;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:11px 12px;font:inherit;min-width:0}
-input[type=text],input[type=url],input[type=password],textarea{flex:1}
-button.b{background:var(--acc);color:#111;border:0;border-radius:10px;padding:11px 18px;font:inherit;font-weight:800;cursor:pointer;min-height:44px}
-button.g{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;cursor:pointer;min-height:40px}
-button:disabled{opacity:.45;cursor:not-allowed}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:860px){.grid2{grid-template-columns:1fr}}
-.jobs{margin-top:22px;display:flex;flex-direction:column;gap:10px}
-.job{display:flex;gap:14px;align-items:center}.job .name{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:420px}
-.job .st{color:var(--mute);font-size:13px}.bar{height:6px;border-radius:9px;background:#24242c;overflow:hidden;margin-top:6px}
-.bar i{display:block;height:100%;width:35%;background:var(--acc);animation:slide 1.4s infinite ease-in-out}@keyframes slide{0%{margin-left:-35%}100%{margin-left:100%}}
-@media (prefers-reduced-motion:reduce){.bar i{animation:none;width:100%}}
-.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
-.clip{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+@font-face{font-family:Anton;src:url(/fonts/Anton-Regular.ttf) format("truetype");font-display:swap}
+@font-face{font-family:Inter;font-weight:400;src:url(/fonts/Inter-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Inter;font-weight:600;src:url(/fonts/Inter-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Inter;font-weight:800;src:url(/fonts/Inter-800.woff2) format("woff2");font-display:swap}
+/* tokens: site/DESIGN.md */
+:root{--yellow:#FFE600;--on-yellow:#111114;--ink-950:#0B0B0E;--ink-900:#121216;--ink-850:#17171C;--line:#26262E;--line-strong:#3A3A44;
+--text:#F3F3F5;--text-2:#C4C4CF;--text-3:#9A9AA6;--ok:#4ADE80;--bad:#FF6B6B;
+--f-display:Anton,Impact,'Arial Narrow',sans-serif;--f-text:Inter,system-ui,-apple-system,'Segoe UI',sans-serif;--f-mono:ui-monospace,Consolas,Menlo,monospace;
+--r-sm:8px;--r-md:14px;--r-lg:22px;--r-pill:999px;--glow:0 0 0 1px rgba(255,230,0,.35),0 10px 40px -10px rgba(255,230,0,.45);
+--t-fast:150ms;--t-base:250ms;--ease:cubic-bezier(.2,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){:root{--t-fast:0ms;--t-base:0ms}*{animation:none!important}}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ink-950);color:var(--text);font:16px/1.55 var(--f-text);-webkit-font-smoothing:antialiased}
+body{min-height:100vh}
+a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* shell */
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:24px;padding:24px 16px;border-right:1px solid var(--line);background:var(--ink-950)}
+.logo{font:400 26px/1 var(--f-display);letter-spacing:.02em;padding:0 8px;white-space:nowrap}.logo em{font-style:normal;color:var(--yellow)}
+.logo span{font:800 11px/1 var(--f-text);letter-spacing:.24em;color:var(--text-2);vertical-align:middle;margin-left:4px}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border:0;border-radius:var(--r-md);background:none;color:var(--text-2);font-weight:600;cursor:pointer;text-align:left;transition:background var(--t-fast),color var(--t-fast)}
+.nav button:hover{background:var(--ink-900);color:var(--text)}
+.nav button[aria-current=page]{background:var(--ink-900);color:var(--text);box-shadow:inset 3px 0 0 var(--yellow)}
+.nav .count{margin-left:auto;font-size:12px;font-weight:800;color:var(--text-3)}
+.side .foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.mini{background:var(--ink-900);border:1px solid var(--line);border-radius:var(--r-md);padding:12px;font-size:14px}
+.mini b{display:block;font-weight:800}.mini small{color:var(--text-3);font-size:13px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--text-3);margin-right:6px;vertical-align:1px}.dot.on{background:var(--ok)}
+main{min-width:0;padding:40px clamp(16px,4vw,48px) 96px}
+.view{max-width:1120px;margin:0 auto}.view[hidden]{display:none}
+
+/* type */
+.eyebrow{display:flex;align-items:center;gap:8px;font:800 12px/1 var(--f-text);letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);margin-bottom:12px}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--yellow)}
+.cap{font:400 clamp(44px,5vw,64px)/.95 var(--f-display);text-transform:uppercase;letter-spacing:.01em}.cap em{font-style:normal;color:var(--yellow)}
+.lede{color:var(--text-2);max-width:62ch;margin:12px 0 32px}
+h3{font-size:18px;font-weight:800;line-height:1.3}
+.muted{color:var(--text-3);font-size:14px}
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:32px}.head .lede{margin-bottom:0}
+
+/* controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:var(--r-md);border:1px solid transparent;font-weight:800;font-size:15px;cursor:pointer;text-decoration:none;white-space:nowrap;transition:transform var(--t-fast) var(--ease),box-shadow var(--t-base),border-color var(--t-fast),background var(--t-fast)}
+.btn.primary{background:var(--yellow);color:var(--on-yellow)}.btn.primary:hover{box-shadow:var(--glow);transform:translateY(-1px)}
+.btn.ghost{background:var(--ink-900);border-color:var(--line-strong);color:var(--text)}.btn.ghost:hover{border-color:var(--text-3)}
+.btn.quiet{background:none;color:var(--text-2);padding:0 12px}.btn.quiet:hover{color:var(--text);background:var(--ink-900)}
+.btn.danger:hover{color:var(--bad);border-color:var(--bad)}
+.btn.icon{width:44px;padding:0}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}.btn.sm.icon{width:36px}
+.btn:active{transform:none}.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.field{display:flex;flex-direction:column;gap:6px;margin-top:16px}.field>span:first-child,.lbl{font-size:14px;font-weight:600;color:var(--text-2)}
+input[type=text],input[type=url],input[type=password],input[type=number],input[type=datetime-local],select,textarea{width:100%;min-height:44px;background:var(--ink-850);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 14px;transition:border-color var(--t-fast)}
+input:hover,select:hover,textarea:hover{border-color:var(--line-strong)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--yellow)}
+input[type=color]{width:64px;height:44px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--ink-850);padding:4px;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--yellow);min-height:32px}
+.check{display:flex;gap:12px;align-items:flex-start;cursor:pointer;color:var(--text-2);margin-top:16px;line-height:1.45}
+.check input{width:20px;height:20px;margin-top:1px;accent-color:var(--yellow);flex:none;cursor:pointer}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.row>input{flex:1;min-width:180px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:0 10px;border-radius:var(--r-pill);background:var(--ink-850);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--text-2)}
+.chip.y{background:var(--yellow);border-color:var(--yellow);color:var(--on-yellow)}.chip.ok{color:var(--ok);border-color:rgba(74,222,128,.35)}.chip.bad{color:var(--bad);border-color:rgba(255,107,107,.4)}
+button.chip{cursor:pointer;min-height:36px;padding:0 14px}button.chip:hover{border-color:var(--text-3);color:var(--text)}
+.toggle{position:relative}.toggle input{position:absolute;opacity:0;pointer-events:none}
+.toggle span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:var(--r-pill);border:1px solid var(--line-strong);background:var(--ink-850);font-weight:600;font-size:14px;cursor:pointer}
+.toggle input:checked+span{background:var(--yellow);color:var(--on-yellow);border-color:var(--yellow)}
+.toggle input:focus-visible+span{outline:3px solid var(--yellow);outline-offset:2px}
+
+/* cards */
+.card{background:var(--ink-900);border:1px solid var(--line);border-radius:var(--r-lg);padding:24px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
+.card h3{margin-bottom:4px}
+
+/* create */
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:56px 24px;border:2px dashed var(--line-strong);border-radius:var(--r-lg);background:var(--ink-900);cursor:pointer;transition:border-color var(--t-fast),background var(--t-fast)}
+.drop:hover,.drop.over{border-color:var(--yellow);background:#16160f}
+.drop .big{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--yellow);color:var(--on-yellow)}.drop .big svg{width:28px;height:28px}
+.drop h2{font:400 32px/1 var(--f-display);text-transform:uppercase;letter-spacing:.01em}
+.or{display:flex;align-items:center;gap:16px;color:var(--text-3);font-size:13px;font-weight:800;letter-spacing:.14em;margin:24px 0 16px}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+.summary{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.queue{display:flex;flex-direction:column;gap:12px;margin-top:40px}
+.queue h3{margin-bottom:4px}
+.job{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;background:var(--ink-900);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px 20px}
+.job .name{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.job .st{font-size:14px;color:var(--text-2);margin-top:2px}.job.failed .st{color:var(--bad)}
+.steps{display:flex;gap:6px;margin-top:12px}.steps i{flex:1;height:6px;border-radius:9px;background:var(--line)}
+.steps i.done{background:var(--text-2)}.steps i.now{background:var(--yellow);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+.job details{grid-column:1/-1}.job summary{cursor:pointer;font-size:13px;color:var(--text-3);min-height:28px}
+.job pre{font:12px/1.5 var(--f-mono);color:var(--text-3);white-space:pre-wrap;max-height:180px;overflow:auto;margin-top:8px;background:var(--ink-850);border-radius:var(--r-sm);padding:10px}
+.job .acts{display:flex;gap:8px}
+
+/* clips */
+.seg{display:inline-flex;background:var(--ink-900);border:1px solid var(--line);border-radius:var(--r-md);padding:4px;gap:4px}
+.seg button{min-height:36px;padding:0 14px;border:0;border-radius:10px;background:none;color:var(--text-2);font-weight:600;cursor:pointer;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink-850);color:var(--text);box-shadow:inset 0 0 0 1px var(--line-strong)}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.clip{display:flex;flex-direction:column;background:var(--ink-900);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
 .clip video{width:100%;aspect-ratio:9/16;background:#000;display:block}
-.clip .body{padding:12px;display:flex;flex-direction:column;gap:8px}.clip textarea{font-size:14px;min-height:62px;resize:vertical}
-.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{font-size:12px;padding:3px 8px;border-radius:7px;background:#22222a;color:var(--mute)}.tag.y{color:#111;background:var(--acc2)}
-.empty{color:var(--mute);text-align:center;padding:60px 0}
-label.f{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px;font-weight:600}
-.lib{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}.lib .it{display:flex;gap:8px;align-items:center;background:#101014;border-radius:9px;padding:6px 10px}
-.lib .it span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.plats{display:flex;flex-wrap:wrap;gap:8px}.plats label{display:flex;gap:6px;align-items:center;background:#101014;padding:8px 12px;border-radius:9px;cursor:pointer;text-transform:capitalize}
-dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:18px;padding:22px;max-width:520px;width:92%}dialog::backdrop{background:rgba(0,0,0,.6)}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#22222a;border:1px solid var(--line);padding:12px 18px;border-radius:12px;display:none;z-index:20;max-width:90%}
-.toast.bad{border-color:var(--bad)}a{color:var(--acc)}small.m{color:var(--mute)}
-.steps{counter-reset:s;display:flex;flex-direction:column;gap:10px;padding:0;margin:0;list-style:none}
-.steps li{counter-increment:s;display:flex;gap:10px}.steps li:before{content:counter(s);background:var(--acc);color:#111;font-weight:900;border-radius:50%;width:24px;height:24px;flex:none;display:grid;place-items:center;font-size:13px}
-</style></head><body>
-<header><div class="logo">Clip<b>.</b> Studio</div>
-<nav><button data-t="create" class="on">Create</button><button data-t="clips">Clips <span id="nclips"></span></button><button data-t="sounds">Sounds</button><button data-t="settings">Settings</button></nav>
-<div class="sp"></div><span class="pill" id="postpill">Posting: not connected</span></header>
-<main>
-<section id="create" class="on">
-  <h2>Drop a video. Get clips.</h2><p class="sub">Long videos, streams, podcasts, vlogs. Clip finds the best moments, cuts them to 9:16 with captions, adds your music, and posts them.</p>
-  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload a video"><div class="big">🎬</div><h3>Drag a video here, or click to choose</h3><small class="m">MP4, MOV, MKV, WEBM · any length</small>
-  <input type="file" id="file" accept="video/*" hidden multiple></div>
-  <div class="card" style="margin-top:14px"><div class="row"><input type="url" id="url" placeholder="…or paste a YouTube / Twitch / TikTok link"><button class="b" id="go">Clip it</button></div>
-  <label class="row" style="margin-top:10px;color:var(--mute);font-size:13px"><input type="checkbox" id="rights"> I own this video or have the creator's permission to clip it.</label></div>
-  <div class="jobs" id="jobs"></div>
-</section>
+.clip .body{display:flex;flex-direction:column;gap:12px;padding:16px}
+.clip textarea{min-height:64px;resize:vertical;font-weight:600;font-size:15px}
+.clip .meta{font-size:13px;color:var(--text-3)}
+.clip .acts{display:grid;grid-template-columns:1fr 1fr auto;gap:8px}.clip .acts .primary{grid-column:1/-1;order:-1}
+.empty{text-align:center;padding:72px 24px;border:1px dashed var(--line-strong);border-radius:var(--r-lg);color:var(--text-2)}
+.empty .cap{font-size:40px;margin-bottom:8px}.empty .btn{margin-top:20px}
 
-<section id="clips"><div class="row" style="margin-bottom:14px"><div><h2>Your clips</h2><p class="sub" style="margin:0">Edit the title, change the music, download or post.</p></div></div>
-  <div class="clips" id="cliplist"></div></section>
+/* sounds */
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:16px}
+.snd{display:flex;gap:12px;align-items:center;background:var(--ink-900);border:1px solid var(--line);border-radius:var(--r-md);padding:12px}
+.snd .art{width:56px;height:56px;border-radius:10px;flex:none;object-fit:cover;background:var(--ink-850);display:grid;place-items:center;color:var(--yellow)}
+.snd .t{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.snd .s{font-size:13px;color:var(--text-3)}.snd .grow{flex:1;min-width:0}
+.lib{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.lib .it{display:flex;align-items:center;gap:8px;background:var(--ink-850);border:1px solid var(--line);border-radius:var(--r-md);padding:4px 4px 4px 12px}
+.lib .it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.lib.scroll{max-height:260px;overflow:auto}
+.skel{height:80px;border-radius:var(--r-md);background:linear-gradient(90deg,var(--ink-900),var(--ink-850),var(--ink-900));background-size:200% 100%;animation:sh 1.2s linear infinite}@keyframes sh{to{background-position:-200% 0}}
 
-<section id="sounds"><h2>Find a sound</h2><p class="sub">Search the sounds people use in edits, add one, then pick it on any clip with the Sound button.</p>
-  <div class="card"><div class="row"><input type="text" id="sq" placeholder="Try: brazilian phonk, sped up, drill, meme…" aria-label="Search sounds"><button class="b" id="sgo">Search</button></div>
-  <div class="tags" id="spresets" style="margin-top:12px"></div></div>
-  <div id="sres" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:16px"></div>
-  <h3 style="margin-top:26px">Your sounds</h3><div class="lib" id="mylib" style="max-height:none"></div></section>
+/* settings */
+.ol{list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:8px;margin:12px 0 4px;color:var(--text-2);font-size:15px}
+.ol li{counter-increment:s;display:flex;gap:12px}.ol li:before{content:counter(s);flex:none;width:24px;height:24px;border-radius:50%;background:var(--yellow);color:var(--on-yellow);font-weight:800;font-size:13px;display:grid;place-items:center}
+.ol a{text-decoration-color:var(--yellow);text-underline-offset:3px}
+.plan{font:400 40px/1 var(--f-display);text-transform:uppercase;margin:8px 0 4px}
+.meter{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:12px 0}.meter i{display:block;height:100%;background:var(--yellow)}
+.msg{font-size:14px;min-height:20px}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+code{font:13px var(--f-mono);color:var(--text-2);word-break:break-all}
 
-<section id="settings"><h2>Settings</h2><p class="sub">Saved on this computer only.</p>
-<div class="grid2">
-  <div class="card"><h3 style="margin-top:0">1 · Posting</h3>
-    <ol class="steps"><li><span>Make a free account at <a href="https://upload-post.com" target="_blank" rel="noopener">upload-post.com</a> and connect your TikTok, Instagram, YouTube…</span></li>
-    <li><span>Copy your <b>API key</b> and the <b>profile name</b> you connected them to.</span></li><li><span>Paste both below.</span></li></ol>
-    <label class="f" for="upk">Upload-Post API key</label><input type="password" id="upk" style="width:100%">
-    <label class="f" for="upu">Profile name</label><input type="text" id="upu" style="width:100%">
-    <label class="f">Post to</label><div class="plats" id="plats"></div>
-    <label class="row" style="margin-top:12px"><input type="checkbox" id="autopost"> Post new clips automatically</label>
-    <div class="row" style="margin-top:14px"><button class="b" id="savepost">Save & test</button><small class="m" id="postmsg"></small></div>
-    <small class="m">Free plan: 10 posts a month (no TikTok). TikTok needs their Basic plan.</small></div>
-  <div class="card"><h3 style="margin-top:0">2 · Sounds, music & effects</h3>
-    <label class="f">Use any sound</label>
-    <div class="row"><input type="url" id="soundlink" placeholder="Paste a TikTok, YouTube, SoundCloud… link"><button class="b" id="grabsound">Get sound</button></div>
-    <small class="m">Or add audio files from your computer. Copyrighted songs can get a clip muted or claimed on some platforms.</small>
-    <label class="f">Your sounds</label>
-    <div class="lib" id="musiclib"></div><div class="row" style="margin-top:8px"><button class="g" id="addmusic">+ Add audio files</button><input type="file" id="musicfile" accept="audio/*,video/*" multiple hidden></div>
-    <label class="f" for="deftrack">Default sound for new clips</label><select id="deftrack" style="width:100%"></select>
-    <label style="margin-top:12px;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="soundonly" style="margin-top:3px"> <span>Sound only: replace the video's own audio (for edits, montages, gameplay)</span></label>
-    <label class="f" for="vol">Music volume under the voice: <span id="volv"></span></label><input type="range" id="vol" min="8" max="30" step="1" style="width:100%;direction:rtl">
-    <label class="row" style="margin-top:12px"><input type="checkbox" id="sfxon"> Meme sound effects on the hook and the big moment</label>
-    <label class="f">Sound effects</label><div class="lib" id="sfxlib"></div>
-    <div class="row" style="margin-top:8px"><button class="g" id="addsfx">+ Add your own sounds</button><input type="file" id="sfxfile" accept="audio/*" multiple hidden></div></div>
-  <div class="card"><h3 style="margin-top:0">3 · Clips</h3>
-    <label class="f" for="cpv">Clips per video</label><input type="number" id="cpv" min="1" max="12">
-    <label class="f">Length (seconds)</label><div class="row"><input type="number" id="mins" min="8" max="60"> to <input type="number" id="maxs" min="12" max="90"></div>
-    <label class="f" for="capc">Caption highlight color</label><input type="color" id="capc">
-    <label class="f" for="wm">Speech model</label><select id="wm"><option value="base">Fast</option><option value="small">Balanced (recommended)</option><option value="medium">Most accurate (slow)</option></select>
-    <div class="row" style="margin-top:14px"><button class="b" id="saveclips">Save</button></div></div>
-  <div class="card"><h3 style="margin-top:0">Your plan</h3>
-    <p style="margin:0 0 10px;font-size:18px;font-weight:800" id="plan"></p><p class="sub" id="planleft" style="margin:0 0 12px"></p>
-    <label class="f" for="addkey">Add a license key (for example your Unlimited membership)</label>
-    <div class="row"><input type="text" id="addkey" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"><button class="b" id="addkeygo">Add key</button></div></div>
-  <div class="card"><h3 style="margin-top:0">4 · AI boost <small class="m">(optional)</small></h3>
-    <p class="sub" style="margin:0 0 8px">Clip works free without this. Add an Anthropic API key and Clip also looks at the video frames to pick stronger openings (a few cents per video).</p>
-    <label class="f" for="aik">Anthropic API key</label><input type="password" id="aik" style="width:100%">
-    <div class="row" style="margin-top:14px"><button class="b" id="saveai">Save</button></div>
-    <p class="sub" style="margin:16px 0 0">Your files: <code id="ddir"></code><br>Version <span id="ver"></span></p></div>
-</div></section>
-</main>
+/* dialogs + toast */
+dialog{margin:auto;background:var(--ink-900);color:var(--text);border:1px solid var(--line-strong);border-radius:var(--r-lg);padding:28px;width:min(540px,92vw);max-height:90vh;overflow:auto}
+dialog::backdrop{background:rgba(5,5,7,.72);backdrop-filter:blur(4px)}
+dialog .cap{font-size:40px;margin-bottom:8px}dialog .foot{display:flex;justify-content:flex-end;gap:12px;margin-top:24px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;visibility:hidden;z-index:50;max-width:min(560px,92vw);background:var(--ink-850);border:1px solid var(--line-strong);border-radius:var(--r-md);padding:12px 18px;font-weight:600;transition:opacity var(--t-base),transform var(--t-base),visibility 0s var(--t-base)}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity var(--t-base),transform var(--t-base)}.toast.bad{border-color:var(--bad)}
 
-<dialog id="lic"><h2>Activate Clip Studio</h2><p class="sub">Paste the license key from your purchase email.</p>
-<div class="row"><input type="text" id="lickey" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX"><button class="b" id="licgo">Activate</button></div><p id="licmsg" style="color:var(--bad)"></p></dialog>
+/* narrow: bottom tabs */
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .side{position:fixed;inset:auto 0 0 0;height:auto;z-index:20;flex-direction:row;padding:8px;gap:0;border-right:0;border-top:1px solid var(--line);background:rgba(11,11,14,.94);backdrop-filter:blur(10px)}
+  .side .logo,.side .foot{display:none}
+  .nav{flex-direction:row;flex:1;justify-content:space-around}
+  .nav button{flex-direction:column;gap:2px;font-size:12px;padding:6px 10px;min-height:52px}
+  .nav button[aria-current=page]{box-shadow:inset 0 -3px 0 var(--yellow)}.nav .count{margin:0;position:absolute;transform:translate(14px,-6px)}
+  .topbar{display:flex!important}
+  main{padding-top:24px;padding-bottom:112px}
+}
+.topbar{display:none;align-items:center;justify-content:space-between;margin:-8px 0 28px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-retry" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></symbol>
+</svg>
 
-<dialog id="pd"><h2 style="margin-top:0">Post this clip</h2><div class="plats" id="pdplats"></div>
-<label class="f" for="pdwhen">When</label><div class="row"><select id="pdmode"><option value="now">Right now</option><option value="later">Schedule</option></select><input type="datetime-local" id="pdwhen" hidden></div>
-<div class="row" style="margin-top:18px;justify-content:flex-end"><button class="g" id="pdcancel">Cancel</button><button class="b" id="pdgo">Post</button></div></dialog>
+<div class="app">
+  <aside class="side" aria-label="Clip Studio">
+    <div class="logo">CLIP<em>.</em><span>STUDIO</span></div>
+    <nav class="nav" aria-label="Sections">
+      <button data-view="create" aria-current="page"><svg class="i"><use href="#i-plus"/></svg>Create</button>
+      <button data-view="clips"><svg class="i"><use href="#i-film"/></svg>Clips<span class="count" id="nclips"></span></button>
+      <button data-view="sounds"><svg class="i"><use href="#i-music"/></svg>Sounds</button>
+      <button data-view="settings"><svg class="i"><use href="#i-gear"/></svg>Settings</button>
+    </nav>
+    <div class="foot">
+      <div class="mini"><b id="sidePlan">Clip Studio</b><small id="sideLeft"></small></div>
+      <div class="mini"><span class="dot" id="postDot"></span><span id="postTxt">Posting not connected</span></div>
+    </div>
+  </aside>
 
-<dialog id="mx"><h2 style="margin-top:0">Sound</h2>
-<label class="f" for="mxtrack">Sound</label><select id="mxtrack" style="width:100%"></select>
-<div class="row" style="margin-top:8px"><input type="url" id="mxlink" placeholder="…or paste a link to any sound"><button class="g" id="mxgrab">Get</button></div>
-<label class="f" for="mxstart">Start the sound at (seconds), e.g. the drop</label><input type="number" id="mxstart" min="0" step="0.5" value="0">
-<label class="row" style="margin-top:12px"><input type="checkbox" id="mxonly"> Sound only (mute the video's own audio)</label>
-<label class="f" for="mxvol">Volume under the voice</label><input type="range" id="mxvol" min="8" max="30" style="width:100%;direction:rtl">
-<label class="row" style="margin-top:12px"><input type="checkbox" id="mxsfx"> Sound effects</label>
-<div class="row"><label class="f" style="margin:0">Hook</label><select id="mxhook"></select><label class="f" style="margin:0">Big moment</label><select id="mxpeak"></select></div>
-<div class="row" style="margin-top:18px;justify-content:flex-end"><button class="g" id="mxcancel">Cancel</button><button class="b" id="mxgo">Apply</button></div></dialog>
-<div class="toast" id="toast" role="status"></div>
+  <main id="main">
+    <div class="topbar"><div class="logo">CLIP<em>.</em><span>STUDIO</span></div><span class="chip" id="topPlan"></span></div>
+
+    <!-- CREATE -->
+    <section class="view" id="v-create" aria-labelledby="h-create">
+      <p class="eyebrow"><i></i>New clips</p>
+      <h1 class="cap" id="h-create">Drop a <em>video</em></h1>
+      <p class="lede">Streams, podcasts, vlogs, any length. Clip Studio finds the best moments, cuts them to 9:16 with captions, and adds your sound.</p>
+
+      <div class="drop" id="drop" role="button" tabindex="0" aria-describedby="dropHint">
+        <div class="big"><svg class="i"><use href="#i-up"/></svg></div>
+        <h2>Drag a video here</h2>
+        <span class="btn ghost sm" aria-hidden="true">or choose a file</span>
+        <small class="muted" id="dropHint">MP4, MOV, MKV, WEBM · any length · stays on this computer</small>
+        <input type="file" id="file" accept="video/*" multiple hidden>
+      </div>
+      <div class="or">OR PASTE A LINK</div>
+      <form class="row" id="linkForm">
+        <label class="sr" for="url">Video link</label>
+        <input type="url" id="url" placeholder="https://youtube.com/watch?v=…  ·  Twitch  ·  TikTok" autocomplete="off">
+        <button class="btn primary" type="submit">Clip it</button>
+      </form>
+      <label class="check"><input type="checkbox" id="rights"><span>I own this video or have the creator's permission to clip it.</span></label>
+      <div class="summary" id="summary"></div>
+
+      <div class="queue" id="queueWrap" hidden>
+        <h3>Queue</h3><p class="muted">One video at a time. You can close this tab; clipping keeps going while the Clip Studio window is open.</p>
+        <div id="queue" class="queue" style="margin-top:8px"></div>
+      </div>
+    </section>
+
+    <!-- CLIPS -->
+    <section class="view" id="v-clips" aria-labelledby="h-clips" hidden>
+      <div class="head">
+        <div><p class="eyebrow"><i></i>Library</p><h1 class="cap" id="h-clips">Your <em>clips</em></h1>
+        <p class="lede">Edit the caption, swap the sound, then download or post.</p></div>
+        <div class="seg" role="group" aria-label="Show">
+          <button data-filter="all" aria-pressed="true">All</button><button data-filter="new" aria-pressed="false">Not posted</button><button data-filter="posted" aria-pressed="false">Posted</button>
+        </div>
+      </div>
+      <div class="clips" id="clips"></div>
+    </section>
+
+    <!-- SOUNDS -->
+    <section class="view" id="v-sounds" aria-labelledby="h-sounds" hidden>
+      <p class="eyebrow"><i></i>Sounds</p>
+      <h1 class="cap" id="h-sounds">Find a <em>sound</em></h1>
+      <p class="lede">Search the sounds people use in edits, or paste a link to any song or video. Add it, then pick it on a clip with <b>Sound</b>.</p>
+      <form class="row" id="searchForm" role="search">
+        <label class="sr" for="sq">Search sounds</label>
+        <input type="text" id="sq" placeholder="Brazilian phonk, sped up, drill, meme…" autocomplete="off">
+        <button class="btn primary" type="submit"><svg class="i"><use href="#i-search"/></svg>Search</button>
+      </form>
+      <div class="chips" id="presets" style="margin-top:16px"></div>
+      <div class="results" id="results" aria-live="polite"></div>
+      <div class="grid2" style="margin-top:40px">
+        <div class="card">
+          <h3>Your sounds</h3><p class="muted">Used on clips with the Sound button.</p>
+          <div class="lib" id="myMusic"></div>
+          <div class="row" style="margin-top:16px"><button class="btn ghost sm" id="addMusic" type="button"><svg class="i"><use href="#i-plus"/></svg>Add audio or video files</button></div>
+          <input type="file" id="musicFile" accept="audio/*,video/*" multiple hidden>
+        </div>
+        <div class="card">
+          <h3>Paste a link</h3><p class="muted">TikTok, YouTube, SoundCloud, anything with sound.</p>
+          <form class="row" id="grabForm" style="margin-top:16px"><label class="sr" for="grabUrl">Sound link</label>
+            <input type="url" id="grabUrl" placeholder="https://…" autocomplete="off"><button class="btn primary" type="submit">Get sound</button></form>
+          <p class="muted" style="margin-top:12px">Copyrighted songs can get a clip muted or claimed on some platforms.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="v-settings" aria-labelledby="h-settings" hidden>
+      <p class="eyebrow"><i></i>Settings</p>
+      <h1 class="cap" id="h-settings">Make it <em>yours</em></h1>
+      <p class="lede">Saved on this computer only.</p>
+      <div class="grid2">
+        <div class="card">
+          <h3>Your plan</h3>
+          <p class="plan" id="planName">—</p><p class="muted" id="planLeft"></p>
+          <div class="meter" id="planMeter" hidden><i></i></div>
+          <form id="keyForm"><label class="field"><span>Add a license key (for example Unlimited)</span>
+            <div class="row"><input type="text" id="addKey" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" autocomplete="off"><button class="btn ghost" type="submit">Add key</button></div></label></form>
+        </div>
+
+        <form class="card" id="postForm" data-group>
+          <h3>Posting</h3>
+          <ol class="ol"><li><span>Make a free account at <a href="https://upload-post.com" target="_blank" rel="noopener">upload-post.com</a> and connect your TikTok, Instagram, YouTube…</span></li>
+            <li><span>Copy your API key and the profile name you connected them to.</span></li><li><span>Paste both here and press Save &amp; test.</span></li></ol>
+          <label class="field"><span>Upload-Post API key</span><input type="password" id="upKey" autocomplete="off"></label>
+          <label class="field"><span>Profile name</span><input type="text" id="upUser" autocomplete="off"></label>
+          <fieldset class="field" style="border:0"><legend class="lbl" style="margin-bottom:8px">Post to</legend><div class="chips" id="plats"></div></fieldset>
+          <label class="check"><input type="checkbox" id="autoPost"><span>Post new clips automatically</span></label>
+          <div class="row" style="margin-top:20px"><button class="btn primary" type="submit">Save &amp; test</button><span class="msg" id="postMsg" role="status"></span></div>
+          <p class="muted" style="margin-top:12px">Their free plan covers 10 posts a month (no TikTok). TikTok needs their Basic plan.</p>
+        </form>
+
+        <form class="card" id="clipForm" data-group>
+          <h3>Clips</h3>
+          <label class="field"><span>Clips per video</span><input type="number" id="cpv" min="1" max="12" required></label>
+          <div class="field"><span class="lbl">Length in seconds</span><div class="row"><label class="sr" for="mins">Shortest</label><input type="number" id="mins" min="8" max="60"><span class="muted">to</span><label class="sr" for="maxs">Longest</label><input type="number" id="maxs" min="12" max="90"></div></div>
+          <div class="field"><span class="lbl">Caption highlight</span><div class="row"><label class="sr" for="capColor">Caption highlight color</label><input type="color" id="capColor"><span class="muted">The word being spoken lights up in this color.</span></div></div>
+          <label class="field"><span>Speech model</span><select id="model"><option value="base">Fast</option><option value="small">Balanced (recommended)</option><option value="medium">Most accurate (slow)</option></select></label>
+          <div class="row" style="margin-top:20px"><button class="btn primary" type="submit">Save</button><span class="msg" id="clipMsg" role="status"></span></div>
+        </form>
+
+        <form class="card" id="soundForm" data-group>
+          <h3>Sound on new clips</h3>
+          <label class="field"><span>Default sound</span><select id="defTrack"></select></label>
+          <label class="check"><input type="checkbox" id="soundOnly"><span>Sound only: replace the video's own audio (edits, montages, gameplay)</span></label>
+          <label class="field"><span>Music volume under the voice: <b id="volV"></b></span><input type="range" id="vol" min="6" max="30" step="1"></label>
+          <label class="check"><input type="checkbox" id="sfxOn"><span>Meme sound effects on the hook and the big moment</span></label>
+          <div class="lib scroll" id="sfxLib"></div>
+          <div class="row" style="margin-top:16px"><button class="btn primary" type="submit">Save</button><button class="btn ghost sm" type="button" id="addSfx"><svg class="i"><use href="#i-plus"/></svg>Add effects</button><span class="msg" id="soundMsg" role="status"></span></div>
+          <input type="file" id="sfxFile" accept="audio/*" multiple hidden>
+        </form>
+
+        <form class="card" id="aiForm" data-group>
+          <h3>AI boost <span class="muted">(optional)</span></h3>
+          <p class="muted" style="margin-top:4px">Clip Studio works free without this. Add an Anthropic API key and it also looks at the video frames to pick stronger openings, for a few cents per video.</p>
+          <label class="field"><span>Anthropic API key</span><input type="password" id="aiKey" placeholder="sk-ant-…" autocomplete="off"></label>
+          <div class="row" style="margin-top:20px"><button class="btn primary" type="submit">Save</button><span class="msg" id="aiMsg" role="status"></span></div>
+          <p class="muted" style="margin-top:24px">Your files: <code id="dataDir"></code><br>Version <span id="ver"></span></p>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="licDlg" aria-labelledby="licH">
+  <p class="eyebrow"><i></i>Welcome</p><h2 class="cap" id="licH">Activate <em>Clip</em> Studio</h2>
+  <p class="muted">Paste the license key from your purchase email.</p>
+  <form id="licForm" style="margin-top:16px"><label class="sr" for="licKey">License key</label>
+    <div class="row"><input type="text" id="licKey" placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" autocomplete="off" required><button class="btn primary" type="submit">Activate</button></div></form>
+  <p class="msg bad" id="licMsg" role="alert" style="margin-top:12px"></p>
+</dialog>
+
+<dialog id="postDlg" aria-labelledby="postH">
+  <h2 class="cap" id="postH">Post <em>it</em></h2>
+  <p class="muted" id="postClipName"></p>
+  <fieldset style="border:0;margin-top:16px"><legend class="lbl" style="margin-bottom:8px">Platforms</legend><div class="chips" id="postPlats"></div></fieldset>
+  <label class="field"><span>When</span><select id="postMode"><option value="now">Right now</option><option value="later">Schedule</option></select></label>
+  <label class="field" id="postWhenF" hidden><span>Date and time</span><input type="datetime-local" id="postWhen"></label>
+  <div class="foot"><button class="btn quiet" data-close type="button">Cancel</button><button class="btn primary" id="postGo" type="button"><svg class="i"><use href="#i-send"/></svg>Post</button></div>
+</dialog>
+
+<dialog id="mixDlg" aria-labelledby="mixH">
+  <h2 class="cap" id="mixH">Change the <em>sound</em></h2>
+  <label class="field"><span>Sound</span><select id="mxTrack"></select></label>
+  <form class="row" id="mxGrabForm" style="margin-top:8px"><label class="sr" for="mxLink">Sound link</label><input type="url" id="mxLink" placeholder="…or paste a link to any sound"><button class="btn ghost" type="submit">Get</button></form>
+  <label class="field"><span>Start the sound at (seconds), for example on the drop</span><input type="number" id="mxStart" min="0" step="0.5" value="0"></label>
+  <label class="check"><input type="checkbox" id="mxOnly"><span>Sound only (mute the video's own audio)</span></label>
+  <label class="field"><span>Volume under the voice: <b id="mxVolV"></b></span><input type="range" id="mxVol" min="6" max="30"></label>
+  <label class="check"><input type="checkbox" id="mxSfx"><span>Sound effects</span></label>
+  <div class="row" id="mxSfxRow" style="margin-top:8px"><label class="field" style="flex:1;margin:0"><span>On the hook</span><select id="mxHook"></select></label><label class="field" style="flex:1;margin:0"><span>On the big moment</span><select id="mxPeak"></select></label></div>
+  <div class="foot"><button class="btn quiet" data-close type="button">Cancel</button><button class="btn primary" id="mxGo" type="button">Apply</button></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-let S={}, curClip=null, polling=null;
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='toast'+(bad?' bad':'');t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',4200)}
-async function api(path,opt={}){const r=await fetch(path,opt);let j={};try{j=await r.json()}catch(e){}
-  if(r.status===402){openLicense();throw new Error('license')} if(!r.ok)throw new Error(j.error||('Error '+r.status)); return j}
-const post=(p,b)=>api(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
-$$('nav button').forEach(b=>b.onclick=()=>{$$('nav button').forEach(x=>x.classList.toggle('on',x===b));$$('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t))});
-function openLicense(){if(!$('#lic').open)$('#lic').showModal()}
-$('#licgo').onclick=async()=>{const r=await post('/api/license',{key:$('#lickey').value});if(r.ok){$('#lic').close();toast('Activated. Welcome!');load()}else $('#licmsg').textContent=r.why||'Invalid key'};
+const icon=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const PNAME={tiktok:'TikTok',instagram:'Instagram',youtube:'YouTube',x:'X',facebook:'Facebook',threads:'Threads',linkedin:'LinkedIn',pinterest:'Pinterest'},pn=p=>PNAME[p]||p;
+const STARTER_SFX=['boom.wav','whoosh.wav','pop.wav','ding.wav','riser.wav','glitch.wav'];
+let S=null,view='create',filter='all',curClip=null,timer=null,sig={};
 
-async function load(){S=await api('/api/state');if(!S.license.ok)openLicense();render()}
-function render(){
-  const st=S.settings, lib=S.library;
-  $('#postpill').textContent=S.posting_ready?'Posting: connected':'Posting: not connected';$('#postpill').classList.toggle('ok',S.posting_ready);
-  $('#nclips').textContent=S.clips.length?`(${S.clips.length})`:'';
-  // jobs
-  $('#jobs').innerHTML=S.jobs.map(j=>`<div class="card job"><div style="flex:1;min-width:0"><div class="name">${esc(j.name)}</div>
-    <div class="st">${j.status==='failed'?'⚠️ ':''}${esc(j.stage||j.status)}</div>${['queued','running'].includes(j.status)?'<div class="bar"><i></i></div>':''}</div>
-    ${j.status==='done'&&j.clips?.length?`<button class="g" onclick="document.querySelector('[data-t=clips]').click()">View ${j.clips.length} clips</button>`:''}</div>`).join('');
-  // clips
-  $('#cliplist').innerHTML=S.clips.length?S.clips.map(c=>`<div class="clip"><video src="/media/${c.id}?v=${c.v||0}" controls preload="metadata" playsinline></video><div class="body">
-    <textarea aria-label="Title" onchange="saveTitle('${c.id}',this.value)">${esc(c.title)}</textarea>
-    <div class="tags"><span class="tag">${c.dur}s</span>${c.music?`<span class="tag">♪ ${esc(c.music)}${c.sound_only?' (sound only)':''}</span>`:''}${c.sfx?'<span class="tag">SFX</span>':''}${c.posts?.length?`<span class="tag y">${esc(c.status)}</span>`:''}</div>
-    <div class="row"><a class="g" style="text-decoration:none;padding:9px 12px;border-radius:10px;border:1px solid var(--line);color:var(--text)" href="/download/${c.id}">Download</a>
-    <button class="g" onclick="openMix('${c.id}')">Sound</button><button class="b" onclick="openPost('${c.id}')">Post</button>
-    <button class="g" aria-label="Delete clip" onclick="delClip('${c.id}')">🗑</button></div></div></div>`).join(''):'<div class="empty">No clips yet. Drop a video on the Create tab.</div>';
-  // settings
-  $('#upk').placeholder=st.uploadpost_key||'paste API key';$('#upu').value=st.uploadpost_user||'';$('#autopost').checked=!!st.auto_post;
-  $('#plats').innerHTML=S.platforms.map(p=>`<label><input type="checkbox" value="${p}" ${st.platforms.includes(p)?'checked':''}> ${p}</label>`).join('');
-  const item=(n,kind,del)=>`<div class="it"><button class="g" style="min-height:32px;padding:4px 10px" onclick="playA('${encodeURIComponent(n)}')" aria-label="Play">▶</button><span>${esc(n)}</span>${del?`<button class="g" style="min-height:32px;padding:4px 10px" onclick="delAudio('${kind}','${encodeURIComponent(n)}')" aria-label="Remove">✕</button>`:''}</div>`;
-  $('#musiclib').innerHTML=lib.music.length?lib.music.map(n=>item(n,'music',1)).join(''):'<small class="m">No sounds yet. Paste a link above or add audio files.</small>';
-  $('#soundonly').checked=!!st.sound_only;
-  $('#mylib').innerHTML=lib.music.length?lib.music.map(n=>item(n,'music',1)+'').join(''):'<small class="m">Nothing yet. Search above and press Add.</small>';
-  $('#sfxlib').innerHTML=lib.sfx.map(n=>item(n,'sfx',!['boom.wav','whoosh.wav','pop.wav','ding.wav','riser.wav','glitch.wav'].includes(n))).join('');
-  const opts=['<option value="">No sound</option>',...lib.music.map(n=>`<option ${n===st.music_track?'selected':''}>${esc(n)}</option>`)].join('');
-  $('#deftrack').innerHTML=opts;$('#vol').value=st.music_volume;$('#volv').textContent='-'+st.music_volume+' dB';$('#sfxon').checked=!!st.sfx;
-  $('#cpv').value=st.clips_per_video;$('#mins').value=st.min_seconds;$('#maxs').value=st.max_seconds;$('#capc').value=st.caption_color;$('#wm').value=st.whisper_model;
-  const L=S.license||{},names={lifetime:'Lifetime · unlimited clips',unlimited:'Unlimited membership',starter:'Starter'};
-  $('#plan').textContent=names[L.tier]||'Not activated';
-  $('#planleft').textContent=L.clips_left==null?'No clip limit.':`${L.clips_left} of ${L.monthly} clips left this month. Add Unlimited for no limit.`;
-  $('#aik').placeholder=st.ai_key||'sk-ant-… (optional)';$('#ddir').textContent=S.data_dir;$('#ver').textContent=S.version;
-  const busy=S.jobs.some(j=>['queued','running'].includes(j.status));
-  clearTimeout(polling);polling=setTimeout(load,busy?2500:10000);
-}
-let audioEl=new Audio();window.playA=n=>{audioEl.pause();audioEl=new Audio('/audio?name='+n);audioEl.play()};
-window.delAudio=async(k,n)=>{await post(`/api/${k}/delete`,{name:decodeURIComponent(n)});load()};
-window.saveTitle=async(id,t)=>{await post(`/api/clip/${id}/title`,{title:t});toast('Title saved')};
-window.delClip=async id=>{if(!confirm('Delete this clip?'))return;await post(`/api/clip/${id}/delete`);load()};
-// upload
-async function upload(f){if(!$('#rights').checked){toast('Tick the box to confirm you own or have permission for this video.',1);$('#rights').focus();return}
-  toast('Uploading '+f.name+'…');try{await api('/api/upload?name='+encodeURIComponent(f.name),{method:'PUT',body:f});toast('Got it. Clipping now.');load()}catch(e){toast(e.message,1)}}
-$('#drop').onclick=()=>$('#file').click();$('#drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' ')$('#file').click()};
-$('#file').onchange=e=>[...e.target.files].forEach(upload);
-['dragenter','dragover'].forEach(ev=>$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.add('over')}));
-['dragleave','drop'].forEach(ev=>$('#drop').addEventListener(ev,e=>{e.preventDefault();$('#drop').classList.remove('over')}));
-$('#drop').addEventListener('drop',e=>[...e.dataTransfer.files].forEach(upload));
-$('#go').onclick=async()=>{if(!$('#rights').checked){toast('Tick the box to confirm you own or have permission for this video.',1);return}
-  try{await post('/api/url',{url:$('#url').value});$('#url').value='';toast('Downloading and clipping…');load()}catch(e){toast(e.message,1)}};
-// audio uploads
-const upAudio=kind=>async e=>{for(const f of e.target.files){try{await api(`/api/${kind}?name=`+encodeURIComponent(f.name),{method:'PUT',body:f})}catch(x){toast(x.message,1)}}toast('Added');load()};
-$('#addmusic').onclick=()=>$('#musicfile').click();$('#musicfile').onchange=upAudio('music');
-$('#addsfx').onclick=()=>$('#sfxfile').click();$('#sfxfile').onchange=upAudio('sfx');
-// settings saves
-$('#vol').oninput=e=>$('#volv').textContent='-'+e.target.value+' dB';
-$('#deftrack').onchange=$('#vol').onchange=$('#sfxon').onchange=$('#soundonly').onchange=()=>post('/api/settings',{music_track:$('#deftrack').value,music_volume:+$('#vol').value,sfx:$('#sfxon').checked,sound_only:$('#soundonly').checked}).then(()=>toast('Saved'));
-async function grab(input,btn){const url=input.value.trim();if(!url){toast('Paste a link first',1);return null}
-  btn.disabled=true;const old=btn.textContent;btn.textContent='Getting…';
-  try{const r=await post('/api/music/link',{url});input.value='';toast('Added: '+r.name);await load();return r.name}catch(e){toast(e.message,1);return null}
-  finally{btn.disabled=false;btn.textContent=old}}
-$('#grabsound').onclick=()=>grab($('#soundlink'),$('#grabsound'));
-// sound search
-const fmt=s=>s?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'';
-async function soundSearch(q){$('#sq').value=q;$('#sres').innerHTML='<div class="card"><div class="st">Searching…</div><div class="bar"><i></i></div></div>';
+function toast(m,bad){const t=$('#toast');t.textContent=m;t.classList.toggle('bad',!!bad);t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),4200)}
+async function api(path,opt={}){
+  const r=await fetch(path,opt);let j={};try{j=await r.json()}catch(e){}
+  if(r.status===402){openLicense();throw new Error('Activate Clip Studio first.')}
+  if(!r.ok)throw new Error(j.error||('Something went wrong ('+r.status+')'));return j}
+const post=(p,b)=>api(p,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
+async function busy(btn,label,fn){const old=btn.innerHTML;btn.disabled=true;btn.textContent=label;try{return await fn()}finally{btn.disabled=false;btn.innerHTML=old}}
+function msg(id,text,ok){const m=$(id);m.textContent=text;m.className='msg '+(ok?'ok':'bad')}
+
+/* ---------- navigation ---------- */
+function show(v){view=v;
+  $$('.nav button').forEach(b=>{if(b.dataset.view===v)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  $$('.view').forEach(s=>s.hidden=s.id!=='v-'+v);history.replaceState(null,'','#'+v);$('#main').scrollTo?.(0,0);window.scrollTo(0,0)}
+$$('.nav button').forEach(b=>b.onclick=()=>show(b.dataset.view));
+
+/* ---------- state + polling ---------- */
+async function load(){
+  try{S=await api('/api/state')}catch(e){toast('Clip Studio stopped responding. Is its window still open?',1);schedule(8000);return}
+  if(!S.license.ok)openLicense();else if($('#licDlg').open)$('#licDlg').close();
+  renderChrome();renderJobs();renderClips();renderLibrary();renderSettings();
+  schedule(S.jobs.some(j=>['queued','running'].includes(j.status))?2000:8000)}
+function schedule(ms){clearTimeout(timer);timer=setTimeout(()=>{if(document.hidden)schedule(ms);else load()},ms)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+
+function renderChrome(){
+  const L=S.license||{},names={lifetime:'Lifetime',unlimited:'Unlimited',starter:'Starter'};
+  const left=L.clips_left==null?'No clip limit':`${L.clips_left} of ${L.monthly} clips left this month`;
+  $('#sidePlan').textContent=(names[L.tier]||'Not activated')+' plan';$('#sideLeft').textContent=L.ok?left:'';
+  $('#topPlan').textContent=L.ok?(L.clips_left==null?names[L.tier]:`${L.clips_left} clips left`):'Not activated';
+  $('#postDot').classList.toggle('on',S.posting_ready);$('#postTxt').textContent=S.posting_ready?'Posting connected':'Posting not connected';
+  $('#nclips').textContent=S.clips.length||'';
+  const st=S.settings;$('#summary').innerHTML=`<span class="muted">Each video:</span><span class="chip">${st.clips_per_video} clips</span><span class="chip">${st.min_seconds}–${st.max_seconds}s</span><span class="chip">${st.music_track?'♪ '+esc(st.music_track):'Original sound'}</span>${st.sfx?'<span class="chip">Sound effects</span>':''}${st.auto_post&&S.posting_ready?'<span class="chip ok">Auto-post on</span>':''}<button class="btn quiet sm" data-go="settings" type="button">Change</button>`}
+
+/* ---------- jobs ---------- */
+const STEPS=['Waiting','Listening','Finding moments','Cutting & captioning','Adding sound','Done'];
+function stepOf(j){if(j.status==='done')return 6;if(j.status==='queued')return 0;const s=(j.stage||'').toLowerCase();
+  if(s.includes('sound')||s.includes('music'))return 4;if(s.includes('cutting')||s.includes('caption'))return 3;if(s.includes('moment')||s.includes('rank')||s.includes('opening'))return 2;return 1}
+function renderJobs(){
+  const js=S.jobs;$('#queueWrap').hidden=!js.length;
+  $('#queue').innerHTML=js.map(j=>{const n=stepOf(j),failed=j.status==='failed',live=['queued','running'].includes(j.status);
+    return `<article class="job ${failed?'failed':''}" aria-label="${esc(j.name)}"><div style="min-width:0">
+      <div class="name" title="${esc(j.name)}">${esc(j.name)}</div>
+      <div class="st">${failed?'Didn\u2019t finish: ':''}${esc(j.stage||j.status)}</div>
+      ${failed?'':`<div class="steps" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="${n}" aria-valuetext="${esc(STEPS[Math.min(n,5)])}">${STEPS.slice(1).map((_,i)=>`<i class="${i+1<n||n===6?'done':i+1===n&&live?'now':''}"></i>`).join('')}</div>`}</div>
+      <div class="acts">${j.status==='done'&&j.clips?.length?`<button class="btn ghost sm" data-go="clips" type="button">View ${j.clips.length} clips</button>`:''}
+      ${failed?`<button class="btn ghost sm" data-act="retry" data-id="${esc(j.id)}" type="button">${icon('retry')}Try again</button>`:''}
+      ${j.status!=='running'?`<button class="btn quiet sm icon" data-act="remove" data-id="${esc(j.id)}" type="button" aria-label="Remove ${esc(j.name)} from the list">${icon('x')}</button>`:''}</div>
+      ${failed&&j.log?.length?`<details><summary>Details</summary><pre>${esc(j.log.slice(-12).join('\n'))}</pre></details>`:''}</article>`}).join('')}
+
+/* ---------- clips (rebuilt only when they change; never while editing) ---------- */
+function clipSig(){return filter+'|'+S.clips.map(c=>[c.id,c.v,c.status,c.title,c.music,(c.posts||[]).length].join(',')).join(';')}
+function renderClips(force){
+  const ns=clipSig();if(!force&&ns===sig.clips)return;
+  if(!force&&document.activeElement?.closest('#clips textarea')){return}
+  sig.clips=ns;
+  const list=S.clips.filter(c=>filter==='all'||(filter==='posted')===!!(c.posts||[]).length);
+  if(!S.clips.length){$('#clips').innerHTML=`<div class="empty" style="grid-column:1/-1"><p class="cap">No clips <em>yet</em></p><p>Drop a video on Create and they'll show up here.</p><button class="btn primary" data-go="create" type="button">${icon('plus')}New clips</button></div>`;return}
+  if(!list.length){$('#clips').innerHTML=`<div class="empty" style="grid-column:1/-1"><p>Nothing here with this filter.</p></div>`;return}
+  $('#clips').innerHTML=list.map(c=>{const posted=(c.posts||[]).length;
+    return `<article class="clip" data-id="${esc(c.id)}">
+      <video src="/media/${esc(c.id)}?v=${+c.v||0}#t=0.1" controls preload="metadata" playsinline aria-label="Clip: ${esc(c.title)}"></video>
+      <div class="body">
+        <label class="sr" for="t-${esc(c.id)}">Caption</label>
+        <textarea id="t-${esc(c.id)}" data-title="${esc(c.id)}" maxlength="200">${esc(c.title)}</textarea>
+        <div class="chips"><span class="chip">${esc(c.dur)}s</span>${c.music?`<span class="chip" title="${esc(c.music)}">♪ ${esc(c.music.length>22?c.music.slice(0,21)+'…':c.music)}${c.sound_only?' · only':''}</span>`:''}${c.sfx?'<span class="chip">FX</span>':''}${posted?`<span class="chip y">${esc(c.status)}</span>`:''}</div>
+        <p class="meta">${esc(c.source||'')}${c.created?' · '+esc(c.created):''}</p>
+        <div class="acts">
+          <a class="btn ghost sm" href="/download/${esc(c.id)}" download>${icon('down')}Save</a>
+          <button class="btn ghost sm" data-act="mix" data-id="${esc(c.id)}" type="button">${icon('music')}Sound</button>
+          <button class="btn primary sm" data-act="post" data-id="${esc(c.id)}" type="button">${icon('send')}Post this clip</button>
+          <button class="btn ghost sm icon danger" data-act="delclip" data-id="${esc(c.id)}" type="button" aria-label="Delete this clip">${icon('trash')}</button>
+        </div></div></article>`}).join('')}
+$$('.seg button').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;$$('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderClips(true)});
+document.addEventListener('change',async e=>{const id=e.target.dataset?.title;if(!id)return;
+  try{await post(`/api/clip/${id}/title`,{title:e.target.value});const c=S.clips.find(x=>x.id===id);if(c)c.title=e.target.value;sig.clips=clipSig();toast('Caption saved')}catch(x){toast(x.message,1)}});
+
+/* ---------- sounds ---------- */
+let audio=null,playing=null;
+function playToggle(name,btn){if(audio){audio.pause();$$('[data-act=play]').forEach(b=>{b.innerHTML=icon('play');b.setAttribute('aria-label','Play '+b.dataset.name)})}
+  if(playing===name){playing=null;audio=null;return}
+  audio=new Audio('/audio?name='+encodeURIComponent(name));playing=name;audio.play().catch(()=>toast('Couldn\u2019t play that file.',1));
+  btn.innerHTML=icon('stop');btn.setAttribute('aria-label','Stop '+name);audio.onended=()=>{playing=null;btn.innerHTML=icon('play')}}
+const libItem=(n,kind,del)=>`<div class="it"><span title="${esc(n)}">${esc(n)}</span><button class="btn quiet sm icon" data-act="play" data-name="${esc(n)}" type="button" aria-label="Play ${esc(n)}">${icon('play')}</button>${del?`<button class="btn quiet sm icon danger" data-act="delaudio" data-kind="${kind}" data-name="${esc(n)}" type="button" aria-label="Remove ${esc(n)}">${icon('trash')}</button>`:''}</div>`;
+function renderLibrary(){const lib=S.library,ns=JSON.stringify(lib);if(ns===sig.lib)return;sig.lib=ns;
+  $('#myMusic').innerHTML=lib.music.length?lib.music.map(n=>libItem(n,'music',1)).join(''):'<p class="muted">Nothing yet. Search above and press Add, or paste a link.</p>';
+  $('#sfxLib').innerHTML=lib.sfx.map(n=>libItem(n,'sfx',!STARTER_SFX.includes(n))).join('');
+  const cur=$('#defTrack').value||S.settings.music_track;
+  $('#defTrack').innerHTML=['<option value="">Original sound only</option>',...lib.music.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`)].join('');$('#defTrack').value=cur}
+const fmt=s=>s?`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,'0')}`:'';
+async function search(q){$('#sq').value=q;$('#results').innerHTML='<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
   try{const r=await api('/api/sounds/search?q='+encodeURIComponent(q));
-    $('#sres').innerHTML=r.results.length?r.results.map((x,i)=>`<div class="card" style="display:flex;gap:12px;align-items:center;padding:12px">
-      ${x.thumb?`<img src="${esc(x.thumb)}" alt="" style="width:54px;height:54px;object-fit:cover;border-radius:10px;flex:none">`:`<div aria-hidden="true" style="width:54px;height:54px;border-radius:10px;flex:none;display:grid;place-items:center;background:${x.source==='SoundCloud'?'#2a1a10':'#1d1d10'};color:var(--acc);font-size:22px">♪</div>`}
-      <div style="flex:1;min-width:0"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.title)}</div>
-      <div class="st" style="color:var(--mute);font-size:13px">${esc(x.by)} · ${x.source} ${fmt(x.dur)}</div></div>
-      <button class="b" data-u="${esc(x.url)}" onclick="addFound(this)">Add</button></div>`).join(''):'<div class="empty">No sounds found. Try other words.</div>'}
-  catch(e){$('#sres').innerHTML='';toast(e.message,1)}}
-window.addFound=async b=>{b.disabled=true;b.textContent='Adding…';try{const r=await post('/api/music/link',{url:b.dataset.u});b.textContent='Added ✓';toast('Added: '+r.name+'. Pick it on a clip with Sound.');load()}catch(e){b.disabled=false;b.textContent='Add';toast(e.message,1)}};
-$('#sgo').onclick=()=>$('#sq').value.trim()&&soundSearch($('#sq').value.trim());
-$('#sq').onkeydown=e=>{if(e.key==='Enter'&&$('#sq').value.trim())soundSearch($('#sq').value.trim())};
-api('/api/sounds/search?q=').then(r=>{$('#spresets').innerHTML=r.presets.map(p=>`<button class="g" style="min-height:36px;padding:6px 12px;border-radius:99px" onclick="soundSearch('${p}')">${esc(p)}</button>`).join('')}).catch(()=>{});
-$('#mxgrab').onclick=async()=>{const n=await grab($('#mxlink'),$('#mxgrab'));if(n){const c=S.clips.find(x=>x.id===curClip);
-  $('#mxtrack').innerHTML=['<option value="">No sound</option>',...S.library.music.map(m=>`<option ${m===n?'selected':''}>${esc(m)}</option>`)].join('');$('#mx').open||$('#mx').showModal()}};
-$('#savepost').onclick=async()=>{const b={uploadpost_user:$('#upu').value.trim(),auto_post:$('#autopost').checked,platforms:$$('#plats input:checked').map(i=>i.value)};
-  if($('#upk').value)b.uploadpost_key=$('#upk').value.trim();await post('/api/settings',b);$('#upk').value='';
-  try{const r=await post('/api/posting/check');const pr=r.profiles.find(p=>p.name===b.uploadpost_user);
-    $('#postmsg').textContent=pr?`✓ Connected: ${pr.connected.join(', ')||'no socials linked yet'}`:'✓ Key works'+(r.profiles.length?` · profiles: ${r.profiles.map(p=>p.name).join(', ')}`:'')}
-  catch(e){$('#postmsg').textContent='✗ '+e.message} load()};
-$('#saveclips').onclick=async()=>{await post('/api/settings',{clips_per_video:+$('#cpv').value,min_seconds:+$('#mins').value,max_seconds:+$('#maxs').value,caption_color:$('#capc').value,whisper_model:$('#wm').value});toast('Saved. Applies to your next video.')};
-$('#addkeygo').onclick=async()=>{const r=await post('/api/license',{key:$('#addkey').value});if(r.ok){$('#addkey').value='';toast('Key added ✓');load()}else toast(r.why||'Invalid key',1)};
-$('#saveai').onclick=async()=>{await post('/api/settings',{ai_key:$('#aik').value.trim()});$('#aik').value='';toast('Saved');load()};
-// post dialog
-window.openPost=id=>{if(!S.posting_ready){toast('Connect posting in Settings first.',1);document.querySelector('[data-t=settings]').click();return}
-  curClip=id;$('#pdplats').innerHTML=S.platforms.map(p=>`<label><input type="checkbox" value="${p}" ${S.settings.platforms.includes(p)?'checked':''}> ${p}</label>`).join('');$('#pd').showModal()};
-$('#pdmode').onchange=e=>$('#pdwhen').hidden=e.target.value!=='later';$('#pdcancel').onclick=()=>$('#pd').close();
-$('#pdgo').onclick=async()=>{const plats=$$('#pdplats input:checked').map(i=>i.value);let sch=null;
-  if($('#pdmode').value==='later'){if(!$('#pdwhen').value){toast('Pick a time',1);return}sch=new Date($('#pdwhen').value).toISOString()}
-  $('#pdgo').disabled=true;try{await post(`/api/clip/${curClip}/post`,{platforms:plats,schedule:sch});$('#pd').close();toast(sch?'Scheduled ✓':'Posting ✓ (takes a minute to appear)');load()}catch(e){toast(e.message,1)}$('#pdgo').disabled=false};
-// mix dialog
-window.openMix=id=>{curClip=id;const c=S.clips.find(x=>x.id===id),lib=S.library;
-  $('#mxtrack').innerHTML=['<option value="">No sound</option>',...lib.music.map(n=>`<option ${n===c.music?'selected':''}>${esc(n)}</option>`)].join('');
-  $('#mxvol').value=c.music_volume||S.settings.music_volume;$('#mxsfx').checked=c.sfx!==false;
-  $('#mxstart').value=c.music_start||0;$('#mxonly').checked=!!c.sound_only;
-  const so=sel=>lib.sfx.map(n=>`<option ${n===sel?'selected':''}>${esc(n)}</option>`).join('');$('#mxhook').innerHTML=so(c.sfx_hook||'boom.wav');$('#mxpeak').innerHTML=so(c.sfx_peak||'ding.wav');$('#mx').showModal()};
-$('#mxcancel').onclick=()=>$('#mx').close();
-$('#mxgo').onclick=async()=>{$('#mxgo').disabled=true;$('#mxgo').textContent='Mixing…';
-  try{await post(`/api/clip/${curClip}/remix`,{music:$('#mxtrack').value,music_volume:+$('#mxvol').value,music_start:+$('#mxstart').value||0,sound_only:$('#mxonly').checked,sfx:$('#mxsfx').checked,sfx_hook:$('#mxhook').value,sfx_peak:$('#mxpeak').value});$('#mx').close();toast('Updated');load()}catch(e){toast(e.message,1)}
-  $('#mxgo').disabled=false;$('#mxgo').textContent='Apply'};
+    $('#results').innerHTML=r.results.length?r.results.map(x=>`<div class="snd">${x.thumb?`<img class="art" src="${esc(x.thumb)}" alt="" loading="lazy">`:`<div class="art" aria-hidden="true">${icon('music')}</div>`}
+      <div class="grow"><div class="t" title="${esc(x.title)}">${esc(x.title)}</div><div class="s">${esc(x.by)} · ${esc(x.source)} ${fmt(x.dur)}</div></div>
+      <button class="btn primary sm" data-act="addfound" data-url="${esc(x.url)}" type="button">Add</button></div>`).join(''):'<p class="muted">No sounds found. Try other words.</p>'}
+  catch(e){$('#results').innerHTML='';toast(e.message,1)}}
+$('#searchForm').onsubmit=e=>{e.preventDefault();const q=$('#sq').value.trim();if(q)search(q)};
+async function grab(url){url=(url||'').trim();if(!url){toast('Paste a link first.',1);return null}
+  const r=await post('/api/music/link',{url});toast('Added: '+r.name);await load();return r.name}
+$('#grabForm').onsubmit=async e=>{e.preventDefault();const b=e.submitter||$('#grabForm button');
+  try{await busy(b,'Getting…',()=>grab($('#grabUrl').value));$('#grabUrl').value=''}catch(x){toast(x.message,1)}};
+const uploadAudio=kind=>async e=>{const fs=[...e.target.files];e.target.value='';for(const f of fs){try{toast('Adding '+f.name+'…');await api(`/api/${kind}?name=`+encodeURIComponent(f.name),{method:'PUT',body:f})}catch(x){toast(x.message,1);return}}toast(fs.length>1?`Added ${fs.length} files`:'Added');load()};
+$('#addMusic').onclick=()=>$('#musicFile').click();$('#musicFile').onchange=uploadAudio('music');
+$('#addSfx').onclick=()=>$('#sfxFile').click();$('#sfxFile').onchange=uploadAudio('sfx');
+
+/* ---------- settings (filled on load, never over a field being edited) ---------- */
+function setVal(sel,v,prop='value'){const el=$(sel);if(el.closest('[data-group]')?.dataset.dirty)return;if(document.activeElement===el)return;el[prop]=v}
+function renderSettings(){const st=S.settings,L=S.license||{};
+  $('#planName').textContent={lifetime:'Lifetime',unlimited:'Unlimited',starter:'Starter'}[L.tier]||'Not activated';
+  $('#planLeft').textContent=L.clips_left==null?(L.ok?'No clip limit.':''):`${L.clips_left} of ${L.monthly} clips left this month. Add Unlimited for no limit.`;
+  $('#planMeter').hidden=L.clips_left==null;if(L.clips_left!=null)$('#planMeter i').style.width=(100*L.clips_left/L.monthly)+'%';
+  const pf=$('#postForm');if(!pf.dataset.dirty){$('#upKey').placeholder=st.uploadpost_key||'Paste your API key';setVal('#upUser',st.uploadpost_user||'');setVal('#autoPost',!!st.auto_post,'checked');
+    $('#plats').innerHTML=S.platforms.map(p=>`<label class="toggle"><input type="checkbox" value="${esc(p)}" ${st.platforms.includes(p)?'checked':''}><span>${esc(pn(p))}</span></label>`).join('')}
+  setVal('#cpv',st.clips_per_video);setVal('#mins',st.min_seconds);setVal('#maxs',st.max_seconds);setVal('#capColor',st.caption_color);setVal('#model',st.whisper_model);
+  setVal('#defTrack',st.music_track);setVal('#soundOnly',!!st.sound_only,'checked');setVal('#vol',st.music_volume);setVal('#sfxOn',!!st.sfx,'checked');$('#volV').textContent='−'+$('#vol').value+' dB';
+  $('#aiKey').placeholder=st.ai_key||'sk-ant-… (optional)';$('#dataDir').textContent=S.data_dir;$('#ver').textContent=S.version}
+$$('form[data-group]').forEach(f=>f.addEventListener('input',()=>f.dataset.dirty='1'));
+$('#vol').oninput=e=>$('#volV').textContent='−'+e.target.value+' dB';
+async function saveGroup(form,body,msgId,okText){const b=form.querySelector('button[type=submit]');
+  try{await busy(b,'Saving…',()=>post('/api/settings',body));delete form.dataset.dirty;msg(msgId,okText,1);await load();return true}catch(e){msg(msgId,e.message);return false}}
+$('#postForm').onsubmit=async e=>{e.preventDefault();const body={uploadpost_user:$('#upUser').value.trim(),auto_post:$('#autoPost').checked,platforms:$$('#plats input:checked').map(i=>i.value)};
+  if($('#upKey').value.trim())body.uploadpost_key=$('#upKey').value.trim();
+  if(!await saveGroup(e.target,body,'#postMsg','Saved. Testing…'))return;$('#upKey').value='';
+  try{const r=await post('/api/posting/check');const pr=r.profiles.find(p=>p.name===body.uploadpost_user);
+    msg('#postMsg',pr?`Connected: ${pr.connected.join(', ')||'no accounts linked to this profile yet'}`:r.profiles.length?`Key works. Profiles on it: ${r.profiles.map(p=>p.name).join(', ')}`:'Key works.',1)}
+  catch(x){msg('#postMsg',x.message)}};
+$('#clipForm').onsubmit=e=>{e.preventDefault();saveGroup(e.target,{clips_per_video:+$('#cpv').value,min_seconds:+$('#mins').value,max_seconds:+$('#maxs').value,caption_color:$('#capColor').value,whisper_model:$('#model').value},'#clipMsg','Saved. Used on your next video.')};
+$('#soundForm').onsubmit=e=>{e.preventDefault();saveGroup(e.target,{music_track:$('#defTrack').value,sound_only:$('#soundOnly').checked,music_volume:+$('#vol').value,sfx:$('#sfxOn').checked},'#soundMsg','Saved. Used on new clips.')};
+$('#aiForm').onsubmit=async e=>{e.preventDefault();const k=$('#aiKey').value.trim();if(!k){msg('#aiMsg','Paste a key first.');return}
+  if(await saveGroup(e.target,{ai_key:k},'#aiMsg','Saved. AI boost is on.'))$('#aiKey').value=''};
+$('#keyForm').onsubmit=async e=>{e.preventDefault();const k=$('#addKey').value.trim();if(!k)return;
+  const b=e.target.querySelector('button');const r=await busy(b,'Checking…',()=>post('/api/license',{key:k})).catch(x=>({ok:false,why:x.message}));
+  if(r.ok){$('#addKey').value='';toast('Key added.');load()}else toast(r.why||'That key didn\u2019t work.',1)};
+
+/* ---------- create ---------- */
+const rightsOk=()=>{if($('#rights').checked)return true;toast('Tick the box to confirm you own this video or have permission to clip it.',1);$('#rights').focus();return false};
+try{$('#rights').checked=sessionStorage.getItem('rights')==='1'}catch(e){}
+$('#rights').onchange=e=>{try{sessionStorage.setItem('rights',e.target.checked?'1':'0')}catch(x){}};
+async function upload(f){if(!rightsOk())return;if(!/^video\//.test(f.type)&&!/\.(mp4|mov|mkv|webm|m4v|avi)$/i.test(f.name)){toast(f.name+' isn\u2019t a video.',1);return}
+  toast('Adding '+f.name+'…');try{await api('/api/upload?name='+encodeURIComponent(f.name),{method:'PUT',body:f});toast('Got it. Clipping now.');load()}catch(e){toast(e.message,1)}}
+const drop=$('#drop');drop.onclick=()=>$('#file').click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}};
+$('#file').onchange=e=>{[...e.target.files].forEach(upload);e.target.value=''};
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>[...e.dataTransfer.files].forEach(upload));
+$('#linkForm').onsubmit=async e=>{e.preventDefault();if(!rightsOk())return;const url=$('#url').value.trim();if(!url){toast('Paste a link first.',1);return}
+  try{await busy(e.submitter||e.target.querySelector('button'),'Adding…',()=>post('/api/url',{url}));$('#url').value='';toast('Downloading and clipping…');load()}catch(x){toast(x.message,1)}};
+
+/* ---------- dialogs ---------- */
+function openLicense(){const d=$('#licDlg');if(!d.open){d.showModal();$('#licKey').focus()}}
+$('#licDlg').addEventListener('cancel',e=>{if(!S||!S.license.ok)e.preventDefault()});
+$('#licForm').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');
+  const r=await busy(b,'Checking…',()=>post('/api/license',{key:$('#licKey').value})).catch(x=>({ok:false,why:x.message}));
+  if(r.ok){$('#licDlg').close();toast('Activated. Welcome to Clip Studio.');load()}else $('#licMsg').textContent=r.why||'That key didn\u2019t work.'};
+$$('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+$$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d&&d.id!=='licDlg')d.close()}));
+
+function openPost(id){if(!S.posting_ready){toast('Connect posting in Settings first.',1);show('settings');$('#upUser').focus();return}
+  curClip=id;const c=S.clips.find(x=>x.id===id);$('#postClipName').textContent=c?.title||'';
+  $('#postPlats').innerHTML=S.platforms.map(p=>`<label class="toggle"><input type="checkbox" value="${esc(p)}" ${S.settings.platforms.includes(p)?'checked':''}><span>${esc(pn(p))}</span></label>`).join('');
+  $('#postMode').value='now';$('#postWhenF').hidden=true;$('#postDlg').showModal()}
+$('#postMode').onchange=e=>$('#postWhenF').hidden=e.target.value!=='later';
+$('#postGo').onclick=async()=>{const plats=$$('#postPlats input:checked').map(i=>i.value);if(!plats.length){toast('Pick at least one platform.',1);return}
+  let when=null;if($('#postMode').value==='later'){if(!$('#postWhen').value){toast('Pick a date and time.',1);return}const d=new Date($('#postWhen').value);if(d<new Date()){toast('Pick a time in the future.',1);return}when=d.toISOString()}
+  try{await busy($('#postGo'),'Posting…',()=>post(`/api/clip/${curClip}/post`,{platforms:plats,schedule:when}));$('#postDlg').close();toast(when?'Scheduled.':'Posted. It can take a minute to show up.');load()}catch(e){toast(e.message,1)}};
+
+function trackOptions(sel){return['<option value="">Original sound only</option>',...S.library.music.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`)].join('')}
+function openMix(id){curClip=id;const c=S.clips.find(x=>x.id===id),lib=S.library;
+  $('#mxTrack').innerHTML=trackOptions();$('#mxTrack').value=c.music||'';
+  $('#mxVol').value=c.music_volume||S.settings.music_volume;$('#mxVolV').textContent='−'+$('#mxVol').value+' dB';$('#mxSfx').checked=c.sfx!==false;
+  $('#mxStart').value=c.music_start||0;$('#mxOnly').checked=!!c.sound_only;
+  const so=v=>lib.sfx.map(n=>`<option value="${esc(n)}" ${n===v?'selected':''}>${esc(n)}</option>`).join('');
+  $('#mxHook').innerHTML=so(c.sfx_hook||'boom.wav');$('#mxPeak').innerHTML=so(c.sfx_peak||'ding.wav');$('#mxSfxRow').hidden=!$('#mxSfx').checked;$('#mixDlg').showModal()}
+$('#mxSfx').onchange=e=>$('#mxSfxRow').hidden=!e.target.checked;$('#mxVol').oninput=e=>$('#mxVolV').textContent='−'+e.target.value+' dB';
+$('#mxGrabForm').onsubmit=async e=>{e.preventDefault();try{const n=await busy(e.target.querySelector('button'),'Getting…',()=>grab($('#mxLink').value));
+  if(n){$('#mxLink').value='';$('#mxTrack').innerHTML=trackOptions();$('#mxTrack').value=n}}catch(x){toast(x.message,1)}};
+$('#mxGo').onclick=async()=>{try{await busy($('#mxGo'),'Mixing…',()=>post(`/api/clip/${curClip}/remix`,{music:$('#mxTrack').value,music_volume:+$('#mxVol').value,music_start:+$('#mxStart').value||0,sound_only:$('#mxOnly').checked,sfx:$('#mxSfx').checked,sfx_hook:$('#mxHook').value,sfx_peak:$('#mxPeak').value}));
+  $('#mixDlg').close();toast('Sound updated.');sig.clips='';load()}catch(e){toast(e.message,1)}};
+
+/* ---------- one click handler for every data-act / data-go ---------- */
+document.addEventListener('click',async e=>{const g=e.target.closest('[data-go]');if(g){show(g.dataset.go);return}
+  const b=e.target.closest('[data-act]');if(!b)return;const {act,id,name,kind,url}=b.dataset;
+  try{
+    if(act==='play')return playToggle(name,b);
+    if(act==='mix')return openMix(id);
+    if(act==='post')return openPost(id);
+    if(act==='delclip'){if(!confirm('Delete this clip? This can\u2019t be undone.'))return;await post(`/api/clip/${id}/delete`);sig.clips='';toast('Clip deleted.');return load()}
+    if(act==='delaudio'){if(!confirm(`Remove ${name}?`))return;await post(`/api/${kind}/delete`,{name});sig.lib='';return load()}
+    if(act==='retry'){await post(`/api/job/${id}/retry`);toast('Trying again.');return load()}
+    if(act==='remove'){await post(`/api/job/${id}/remove`);return load()}
+    if(act==='addfound'){await busy(b,'Adding…',()=>post('/api/music/link',{url}));b.textContent='Added';b.disabled=true;toast('Added. Pick it on a clip with Sound.');sig.lib='';return load()}
+  }catch(x){toast(x.message,1)}});
+
+/* ---------- start ---------- */
+api('/api/sounds/search?q=').then(r=>{$('#presets').innerHTML=r.presets.map(p=>`<button class="chip" type="button" data-preset="${esc(p)}">${esc(p)}</button>`).join('')}).catch(()=>{});
+$('#presets').onclick=e=>{const p=e.target.closest('[data-preset]');if(p)search(p.dataset.preset)};
+const start=location.hash.slice(1);if(['create','clips','sounds','settings'].includes(start))show(start);
 load();
-</script></body></html>
+</script>
+</body>
+</html>

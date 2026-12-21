@@ -213,6 +213,7 @@ class Engine:
         tres = titles.choose({c.id: {"text": c.text, "vlm": getattr(c, "vlm_desc", "")} for c in picks},
                              srcname, cfg, self.store, creator, prof) if cfg["titles"].get("facts_first", True) else {}
         out = []
+        self.log(f"cutting {len(picks)} clips")
         for c in picks:
             self._plan_segments(c, audio)
             if events.is_textless(c):  # no speech to quote: open-loop hook, peak flashed first
@@ -231,8 +232,15 @@ class Engine:
                     c.hook_text = ""
             if not qa.text_safe(c.title):
                 c.title = c.hook_text
-            if not c.title:
+            if not c.title.strip():
                 c.title = c.hook_text if events.is_textless(c) else c.sentences[0].text[:80]
+            if len(c.title.split()) < 3:  # "What's up?" or nothing: use the most substantial safe line
+                lines = [x.text.strip() for x in getattr(c, "sentences", []) if qa.text_safe(x.text)]
+                best = max(lines, key=lambda x: min(len(x.split()), 14), default="")
+                if len(best.split()) >= 3:
+                    c.title = best[:80].rsplit(" ", 1)[0] if len(best) > 80 else best
+                elif c.hook_text:
+                    c.title = c.hook_text
             dst = self.work / "clips" / creator / f"{c.id}.mp4"
             rcfg = cfg
             if any(k in cc0 for k in ("music", "music_db", "layout", "face_track")):

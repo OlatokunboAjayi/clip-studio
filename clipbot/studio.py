@@ -10,7 +10,6 @@ import mimetypes
 import queue
 import re
 import secrets
-import shutil
 import socket
 import threading
 import time
@@ -80,7 +79,8 @@ def finish(cid: str, music: str | None = None, volume: float | None = None, sfx:
         mpath = None
     effects = []
     if sfx:
-        lib = {p.name: p for p in list(STARTER.glob("*.wav")) + list((D / "sfx").iterdir())}
+        lib = {p.name: p for p in list(STARTER.glob("*.wav")) + [q for q in (D / "sfx").iterdir()
+                                                                if q.suffix.lower() in sound.AUDIO_EXT]}
         hook = c.get("sfx_hook") or ("boom.wav" if "boom.wav" in lib else next(iter(lib), None))
         peak_fx = c.get("sfx_peak") or ("ding.wav" if "ding.wav" in lib else hook)
         if hook in lib:
@@ -117,13 +117,16 @@ def run_job(jid: str) -> None:
             log_lines.append(line)
             stage = j.get("stage")
             low = line.lower()
-            if "transcribed" in low: stage = "Finding the best moments"
-            elif "shortlist" in low: stage = "Ranking moments"
-            elif "vision" in low: stage = "Checking openings"
+            if low.startswith("source"): stage = "Listening (the first video also downloads the speech model)"
+            elif "transcribed" in low: stage = "Finding the best moments"
+            elif "shortlist" in low: stage = "Ranking the moments"
+            elif "vision" in low: stage = "Checking the openings"
+            elif low.startswith("cutting"): stage = "Cutting and captioning " + line.split(" ", 1)[1]
             update(JOBS_F, jid, log=log_lines[-40:], stage=stage)
 
     try:
-        update(JOBS_F, jid, status="running", stage="Listening to the video (first run downloads the speech model)")
+        update(JOBS_F, jid, status="running",
+               stage="Downloading the video" if j["source"].startswith("http") else "Getting the video ready")
         s = product.load_settings()
         left = lic.clips_left()
         if left == 0:
@@ -138,10 +141,11 @@ def run_job(jid: str) -> None:
             if r["status"] != "ready":
                 continue
             cid = r["id"]
-            update(CLIPS_F, cid, id=cid, job=jid, title=r["title"], raw=r["path"], dur=round(r["dur"], 1),
+            title = (r.get("title") or "").strip() or f"Clip {len(made) + 1} from {Path(j['name']).stem}"[:100]
+            update(CLIPS_F, cid, id=cid, job=jid, title=title, raw=r["path"], dur=round(r["dur"], 1),
                    score=round(r["score"], 3), status="ready", created=time.strftime("%Y-%m-%d %H:%M"),
                    source=j["name"])
-            update(JOBS_F, jid, stage=f"Adding music & sound effects ({len(made) + 1}/{len(rows)})")
+            update(JOBS_F, jid, stage=f"Adding sound ({len(made) + 1} of {len(rows)})")
             finish(cid)
             made.append(cid)
             if s.get("auto_post") and s.get("uploadpost_key"):
@@ -151,7 +155,7 @@ def run_job(jid: str) -> None:
                     log(f"auto-post failed: {e}")
         if made:
             lic.count_clips(len(made))
-        update(JOBS_F, jid, status="done", stage=f"{len(made)} clips ready", clips=made,
+        update(JOBS_F, jid, status="done", stage=(f"{len(made)} clips ready" if made else "No clips found. Try a longer video with more talking."), clips=made,
                finished=time.strftime("%H:%M"))
     except Exception as e:  # noqa: BLE001
         msg = str(e) or e.__class__.__name__
@@ -164,7 +168,8 @@ def worker() -> None:
     while True:
         jid = Q.get()
         try:
-            run_job(jid)
+            if jobs().get(jid, {}).get("status") == "queued":  # removed or already handled -> skip
+                run_job(jid)
         finally:
             Q.task_done()
 
@@ -179,6 +184,7 @@ def new_job(source: str, name: str) -> str:
 
 # ---------------- HTTP ----------------
 UI = Path(__file__).with_name("ui.html")
+FONTS = product.ASSETS / "fonts"
 
 
 class H(BaseHTTPRequestHandler):
@@ -203,16 +209,25 @@ class H(BaseHTTPRequestHandler):
         return json.loads(self.rfile.read(n) or b"{}") if n else {}
 
     def _file(self, p: Path, download: str | None = None) -> None:
-        if not p.exists():
+        if not p.is_file():
             return self._err("not found", 404)
         size = p.stat().st_size
         ctype = mimetypes.guess_type(p.name)[0] or "application/octet-stream"
         rng = self.headers.get("Range")
         start, end = 0, size - 1
-        if rng and rng.startswith("bytes="):
-            a, _, b = rng[6:].partition("-")
-            start = int(a) if a else max(0, size - int(b))
-            end = int(b) if (a and b) else size - 1
+        m = re.match(r"^bytes=(\d*)-(\d*)$", (rng or "").strip())
+        if m and (m.group(1) or m.group(2)) and size:
+            a, b = m.groups()
+            if a:
+                start, end = int(a), min(int(b), size - 1) if b else size - 1
+            else:
+                start = max(0, size - int(b))
+            if start > end or start >= size:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
             self.send_response(206)
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
         else:
@@ -251,8 +266,19 @@ class H(BaseHTTPRequestHandler):
                 left -= len(chunk)
         return dest
 
+    def _host_ok(self) -> bool:
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]")
+        if host in ("127.0.0.1", "localhost"):
+            return True
+        self._err("forbidden", 403)
+        return False
+
     def _guard(self) -> bool:
-        """Only this machine's browser may call the API (blocks other sites from poking it)."""
+        """Only this machine's browser may call the API (blocks other sites and DNS rebinding)."""
+        host = (self.headers.get("Host") or "").rsplit(":", 1)[0].strip("[]")
+        if host not in ("127.0.0.1", "localhost"):
+            self._err("forbidden", 403)
+            return False
         origin = self.headers.get("Origin") or ""
         if origin and not re.match(r"https?://(127\.0\.0\.1|localhost)(:\d+)?$", origin):
             self._err("forbidden", 403)
@@ -266,10 +292,16 @@ class H(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         u = urllib.parse.urlparse(self.path)
         qs = urllib.parse.parse_qs(u.query)
+        if u.path.startswith("/fonts/"):
+            f = FONTS / Path(u.path).name
+            return self._file(f) if f.suffix in (".ttf", ".woff2") else self._err("not found", 404)
+        if not self._host_ok():
+            return
         if u.path == "/":
             b = UI.read_bytes()
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(b)))
             self.end_headers()
             self.wfile.write(b)
@@ -352,8 +384,7 @@ class H(BaseHTTPRequestHandler):
                     return self._err("Paste a full link that starts with https://")
                 return self._json({"job": new_job(url, url)})
             if u.path == "/api/settings":
-                patch = {k: v for k, v in b.items() if not (isinstance(v, str) and v.startswith("••••"))}
-                return self._json(product.public_settings(product.save_settings(patch)))
+                return self._json(product.public_settings(product.save_settings(b)))
             if u.path == "/api/music/link":  # any sound from a link -> the music library
                 url = (b.get("url") or "").strip()
                 if not re.match(r"https?://", url):
@@ -385,8 +416,30 @@ class H(BaseHTTPRequestHandler):
                         d = _load(CLIPS_F)
                         c = d.pop(cid)
                         _save(CLIPS_F, d)
-                    Path(c.get("final") or "").unlink(missing_ok=True)
+                    for k in ("final", "raw"):
+                        if c.get(k):
+                            Path(c[k]).unlink(missing_ok=True)
                     return self._json({"ok": True})
+            m = re.match(r"^/api/job/(\w+)/(retry|remove)$", u.path)
+            if m:
+                jid, act = m.groups()
+                j = jobs().get(jid)
+                if not j:
+                    return self._err("job not found", 404)
+                if j.get("status") == "running":
+                    return self._err("This video is being clipped right now. Wait for it to finish.")
+                if act == "retry":
+                    update(JOBS_F, jid, status="queued", stage="Waiting in line", trace="", log=[])
+                    Q.put(jid)
+                    return self._json(jobs()[jid])
+                with LOCK:
+                    d = _load(JOBS_F)
+                    d.pop(jid, None)
+                    _save(JOBS_F, d)
+                src = Path(j.get("source", ""))
+                if src.parent == D / "uploads":  # an upload we stored; links leave nothing behind
+                    src.unlink(missing_ok=True)
+                return self._json({"ok": True})
             m = re.match(r"^/api/(music|sfx)/delete$", u.path)
             if m:
                 (D / m.group(1) / Path(b.get("name", "")).name).unlink(missing_ok=True)

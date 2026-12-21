@@ -9,3 +9,8 @@ secrets/
 
 site/node_modules/
 site/dist/
+
+.venv-test/
+.pytest_cache/
+__pycache__/
+.pytest-tmp/

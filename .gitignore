@@ -6,3 +6,6 @@ build/
 *.zip
 .env
 secrets/
+
+site/node_modules/
+site/dist/

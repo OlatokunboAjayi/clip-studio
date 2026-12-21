@@ -1,0 +1,4 @@
+{ "name":"clip-studio-site","private":true,"type":"module",
+  "scripts":{"dev":"vite","build":"vite build"},
+  "dependencies":{"three":"^0.170.0","lenis":"^1.1.18","@fontsource/anton":"^5.1.0","@fontsource/inter":"^5.1.0"},
+  "devDependencies":{"vite":"^6.0.0","vite-plugin-singlefile":"^2.1.0"} }

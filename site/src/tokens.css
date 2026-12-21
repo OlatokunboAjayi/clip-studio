@@ -1,0 +1,15 @@
+:root{
+  --yellow:#FFE600; --on-yellow:#111114;
+  --ink-950:#0B0B0E; --ink-900:#121216; --ink-850:#17171C;
+  --line:#26262E; --line-strong:#3A3A44;
+  --text:#F3F3F5; --text-2:#C4C4CF; --text-3:#9A9AA6; --ok:#4ADE80;
+  --f-display:'Anton',Impact,'Arial Narrow',sans-serif;
+  --f-text:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --fs-1:12px; --fs-2:14px; --fs-3:16px; --fs-4:18px; --fs-5:22px; --fs-6:28px; --fs-7:44px; --fs-8:64px; --fs-9:96px;
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px; --s-8:64px; --s-9:96px;
+  --r-sm:8px; --r-md:14px; --r-lg:22px; --r-pill:999px;
+  --glow:0 0 0 1px rgba(255,230,0,.35),0 10px 40px -10px rgba(255,230,0,.45);
+  --t-fast:150ms; --t-base:250ms; --t-slow:600ms; --ease:cubic-bezier(.2,.7,.2,1);
+}
+@media (prefers-reduced-motion:reduce){ :root{ --t-fast:0ms; --t-base:0ms; --t-slow:0ms; } }

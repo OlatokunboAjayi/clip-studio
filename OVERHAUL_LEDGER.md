@@ -26,6 +26,8 @@
 
 | F13 | Medium | Output quality | pipeline.py title fallback | Real 5-min video on Windows: 2 of 3 clips had an empty title (blank posts) | When the hook fails the text-safety check, title falls back to the (empty) hook; no last resort | Fallback chain: hook → most substantial safe sentence → "Clip N from <video>" | Fixed (verified) | re-run on the same video after release (see report) |
 
+| F14 | High | Installer | install.ps1 / install.sh | Updating while Clip Studio is open: `uv venv` can't replace the locked python.exe; installer still printed "Done!" | Venv recreated on every run; native-command failures never checked; ffmpeg step output discarded | Close only Clip Studio's own processes first; create the venv only when missing; check every step; run `clip doctor` and require READY; clean failure message | Fixed (verified) | Linux: fresh install exit 0 + doctor READY; upgrade with app running → "Closing Clip Studio…", exit 0, old process gone. Windows: see report |
+
 ## Golden path (Windows, real video)
 - `python -m clipbot doctor` → READY
 - `python -m clipbot make sample.mp4` (5-min vlog excerpt) → 3 clips ready in 172 s; frames checked: 1080x1920, captions + highlight, audio present

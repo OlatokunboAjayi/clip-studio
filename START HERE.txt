@@ -1,0 +1,41 @@
+CLIP STUDIO - START HERE
+========================
+
+INSTALL (one time, about 2 minutes on normal internet)
+
+  Windows:  double-click  "Install Clip Studio (Windows).bat"
+            If Windows asks "Do you want to run this file?", click Run.
+
+  Mac:      right-click  "Install Clip Studio (Mac).command"  >  Open  >  Open
+            (only the first time; macOS asks because it was downloaded)
+
+  Clip Studio opens in your browser when it's done. Paste your license key.
+
+
+EVERY DAY
+
+  Open "Clip Studio" from your desktop. Keep its small window open while you use it.
+
+  1. Create tab: drag in a video (or paste a link). Tick the permission box.
+  2. Clips tab: preview, edit titles, change the sound, download or post.
+  3. Settings: connect posting, add sounds, set clips per video.
+
+
+ANY SOUND
+
+  Settings > Sounds: paste a TikTok, YouTube or SoundCloud link and press Get sound,
+  or add any audio or video file. On a clip, press Sound to pick it, start it at the drop,
+  or tick "Sound only" to replace the video's audio.
+  Note: some platforms mute or claim clips that use copyrighted songs.
+
+
+POSTING (optional)
+
+  Make an account at upload-post.com, connect your socials there, then paste your
+  API key and profile name in Settings > Posting. Their free plan: 10 posts a month
+  (no TikTok). You can always download clips and post them yourself.
+
+
+HELP
+
+  Something wrong? Take a screenshot and email: [YOUR SUPPORT EMAIL]

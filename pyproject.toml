@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clip-studio"
+version = "1.0.0"
+description = "Clip Studio: drop a long video, get captioned 9:16 clips with music, posted for you"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+  "numpy>=1.26,<3",
+  "scipy>=1.11",
+  "pyyaml>=6",
+  "requests>=2.31",
+  "faster-whisper>=1.0",
+  "opencv-python-headless>=4.9",
+  "yt-dlp>=2024.1",
+]
+
+[project.scripts]
+clip = "clipbot.cli:app"
+
+[tool.setuptools]
+packages = ["clipbot"]
+
+[tool.setuptools.package-data]
+clipbot = ["ui.html", "assets/fonts/*", "assets/sfx/*"]

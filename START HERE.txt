@@ -1,32 +1,27 @@
-CLIP STUDIO - START HERE
-========================
+CLIP STUDIO - START HERE  (Windows 10 and 11)
+==========================
 
-INSTALL (one time, about 2 minutes on normal internet)
+INSTALL (one time, 2 to 15 minutes depending on your internet)
 
-  Windows:  double-click  "Install Clip Studio (Windows).bat"
-            If Windows asks "Do you want to run this file?", click Run.
-
-  Mac:      right-click  "Install Clip Studio (Mac).command"  >  Open  >  Open
-            (only the first time; macOS asks because it was downloaded)
+  1. If you haven't yet: right-click the zip you downloaded > Properties > tick Unblock > OK,
+     then right-click > Extract All, and open the extracted folder.
+  2. Double-click  "Install Clip Studio (Windows).bat"
+     If a blue "Windows protected your PC" box appears, click More info > Run anyway.
+     (Clip Studio is new, so Windows doesn't recognize it yet.)
 
   Clip Studio opens in your browser when it's done. Paste your license key.
 
 
 EVERY DAY
 
-  Open "Clip Studio" from your desktop. Keep its small window open while you use it.
+  Open "Clip Studio" from your desktop or Start Menu. Keep its small window open while you use it.
 
-  1. Create tab: drag in a video (or paste a link). Tick the permission box.
-  2. Clips tab: preview, edit titles, change the sound, download or post.
-  3. Settings: connect posting, add sounds, set clips per video.
+  1. Create: drag in a video (or paste a link). Tick the permission box.
+  2. Clips: preview, edit captions, change the sound, download or post.
+  3. Sounds: search "brazilian phonk" or anything, or paste a link, then Add.
+  4. Settings: connect posting, clips per video, caption color.
 
-
-ANY SOUND
-
-  Settings > Sounds: paste a TikTok, YouTube or SoundCloud link and press Get sound,
-  or add any audio or video file. On a clip, press Sound to pick it, start it at the drop,
-  or tick "Sound only" to replace the video's audio.
-  Note: some platforms mute or claim clips that use copyrighted songs.
+  The first video takes longer: a one-time 480 MB speech model downloads.
 
 
 POSTING (optional)
@@ -36,6 +31,10 @@ POSTING (optional)
   (no TikTok). You can always download clips and post them yourself.
 
 
-HELP
+IF SOMETHING GOES WRONG
 
-  Something wrong? Take a screenshot and email: [YOUR SUPPORT EMAIL]
+  - Antivirus removed a file: Windows Security > Protection history > Restore, then
+    run the installer again. Don't turn your antivirus off.
+  - Updates: a banner appears inside Clip Studio. Press Update now.
+  - Uninstall: Start Menu > Uninstall Clip Studio (your clips are kept unless you say otherwise).
+  - Help: Settings > Copy support info, then email it to [YOUR SUPPORT EMAIL]

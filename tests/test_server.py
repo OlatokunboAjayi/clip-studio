@@ -114,7 +114,23 @@ def test_license_gate(server, monkeypatch):
     assert call(server, "/api/settings", "POST", {"sfx": True})[0] == 402
     monkeypatch.setattr(lic, "_verify_one", lambda pid, key, count_use: {"ok": False, "why": "That license key wasn't found."})
     assert call(server, "/api/license", "POST", {"key": "bad"})[1]["ok"] is False
-    monkeypatch.setattr(lic, "_verify_one", lambda pid, key, count_use: {"ok": True, "email": "a@b.c"})
+    monkeypatch.setattr(lic, "_verify_one", lambda pid, key, count_use: {"ok": True, "email": "a@b.c", "uses": 0, "seats": 3})
     assert call(server, "/api/license", "POST", {"key": "GOOD"})[1]["tier"] == "lifetime"
     assert call(server, "/api/settings", "POST", {"sfx": True})[0] == 200
     (HOME / "license.json").unlink()
+
+
+def test_notices_update_support(server, monkeypatch):
+    st, b, _ = call(server, "/notices")
+    assert st == 200 and b"FFmpeg" in b and b"OFL" in b
+    from clipbot import updates
+    monkeypatch.setattr(updates, "check", lambda force=False: {"current": "1.2.0", "latest": "1.3.0", "available": True,
+                                                                "notes": "x", "url": ""})
+    st, u, _ = call(server, "/api/update")
+    assert st == 200 and u["available"] and "install" in u["command"]
+    st, s, _ = call(server, "/api/support")
+    assert st == 200 and "Clip Studio" in s["text"] and "realkey" not in s["text"]
+
+
+def test_second_launch_reuses_running_copy(server):
+    assert studio.already_running(range(int(server.rsplit(":", 1)[1]), int(server.rsplit(":", 1)[1]) + 1)) == server + "/"

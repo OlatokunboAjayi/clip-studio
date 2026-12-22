@@ -4,31 +4,25 @@
 
 **Drop one long video. Get captioned 9:16 clips with any sound, posted for you.**
 
-Clip Studio runs on your own computer. It finds the moments people can't scroll past, cuts them into vertical clips with bold word-by-word captions, adds any sound you want (Brazilian phonk, sped-up, drill, your own audio), and posts to TikTok, Instagram, YouTube Shorts and X.
+Clip Studio runs on your own Windows PC. It finds the moments people can't scroll past, cuts them into vertical clips with bold word-by-word captions, adds any sound you want (Brazilian phonk, sped-up, drill, your own audio), and posts to TikTok, Instagram, YouTube Shorts and X.
 
 ---
 
 ## Install in one line
 
-**Windows** — press `Win + R`, type `powershell`, press Enter, paste this and press Enter:
+**Windows 10 / 11** — press the Windows key, type `PowerShell`, press Enter, paste this and press Enter:
 
 ```powershell
-irm https://raw.githubusercontent.com/OlatokunboAjayi/clip-studio/main/installer/install.ps1 | iex
+powershell -ExecutionPolicy Bypass -c "[Net.ServicePointManager]::SecurityProtocol=[Net.ServicePointManager]::SecurityProtocol -bor 3072; irm https://raw.githubusercontent.com/OlatokunboAjayi/clip-studio/main/installer/install.ps1 | iex"
 ```
 
-**Mac** — open **Terminal** (Cmd + Space, type Terminal), paste this and press Enter:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/OlatokunboAjayi/clip-studio/main/installer/install.sh | bash
-```
-
-That's it. About 2 minutes on normal internet. Clip Studio opens in your browser, and a **Clip Studio** icon lands on your desktop for next time.
+That's it: 2 to 15 minutes depending on your internet. Clip Studio opens in your browser, and a **Clip Studio** icon lands on your desktop for next time.
 
 <details><summary><b>Prefer a download?</b></summary>
 
-1. Download **[ClipStudio.zip](https://github.com/OlatokunboAjayi/clip-studio/releases/latest/download/ClipStudio.zip)** and unzip it.
-2. Windows: double-click **Install Clip Studio (Windows).bat** (click *Run* if Windows asks).
-   Mac: right-click **Install Clip Studio (Mac).command** › **Open** › **Open** (first time only).
+1. Download **[ClipStudio.zip](https://github.com/OlatokunboAjayi/clip-studio/releases/latest/download/ClipStudio.zip)**.
+2. Right-click the zip › **Properties** › tick **Unblock** › OK. Then right-click › **Extract All**.
+3. Double-click **Install Clip Studio (Windows).bat**. If a blue "Windows protected your PC" box appears, click **More info** › **Run anyway** (Clip Studio is new, so Windows doesn't recognize it yet).
 
 </details>
 
@@ -72,31 +66,43 @@ Optional **AI boost**: add an Anthropic API key and Clip Studio also checks vide
 
 | Plan | Price | Clips |
 |---|---|---|
-| **Lifetime** | $500 once | Unlimited, forever |
-| **Starter** | $300 once | 40 a month |
-| **Unlimited** | $100 a month | Unlimited while active (add it to Starter) |
+| **Lifetime** | $500 once | No limit. Includes all 1.x updates |
+| **Starter** | $300 once | 40 a month. Includes all 1.x updates |
+| **Unlimited** | $100 a month, renews until you cancel | No limit while active (add it to Starter) |
 
 Buy at **[YOUR GUMROAD LINK]**. One license works on up to 3 of your own computers.
 
 ---
 
 ## What you need
-- Windows 10/11 or macOS 12+
-- 8 GB memory, about 2 GB free space
-- Internet for the install, sound search and posting
+- 64-bit Windows 10 or 11, a processor from about 2012 or newer
+- 8 GB memory, about 3 GB free space
+- Internet for the install, the first run (a one-time 480 MB speech model), sound search and posting
+- Mac: coming soon
 
 ## Troubleshooting
 | Problem | Fix |
 |---|---|
 | Install says *Network hiccup* | It retries by itself. On very slow Wi-Fi it can take 15 minutes. Run it again if it stops. |
 | Windows: "Windows protected your PC" | Click **More info** › **Run anyway**. |
-| Mac: "can't be opened" | Right-click the file › **Open** › **Open**. |
+| Antivirus removed a file (ffmpeg, uv) | Windows Security › **Protection history** › restore it, then run the installer again. Don't turn your antivirus off. |
+| "The speech engine will not start" | Install the [Microsoft Visual C++ Redistributable (x64)](https://aka.ms/vs/17/release/vc_redist.x64.exe) and run the installer again. |
+| First video is slow or stops | The speech model (480 MB) downloads once. If it stops, reopen Clip Studio and it continues. |
+| Update Clip Studio | A banner appears in the app when there's an update: press **Update now**. |
+| Uninstall | Start Menu › **Uninstall Clip Studio**, or Settings › Apps. Your clips are kept unless you choose to delete them. |
 | Browser didn't open | Open the **Clip Studio** icon on your desktop, then go to http://127.0.0.1:8787 |
 | A clip has no sound effect | Settings › make sure *Meme sound effects* is ticked, then press **Sound › Apply** on the clip. |
 | Sound link fails | Some links are private or region-locked. Try another link or download the audio and add the file. |
 
-Still stuck? Email **[YOUR SUPPORT EMAIL]** with a screenshot.
+Still stuck? In Clip Studio go to **Settings › Copy support info** and email it to **[YOUR SUPPORT EMAIL]**.
+
+<details><summary>Mac and Linux (beta, unsupported)</summary>
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/OlatokunboAjayi/clip-studio/main/installer/install.sh | bash
+```
+</details>
 
 ---
 
-© Clip Studio. Paid software: using it requires a license. See the plans above.
+© Clip Studio. Source-available, paid software: using it requires a license. See [LICENSE](LICENSE), [Terms](legal/TERMS.md), [Privacy](legal/PRIVACY.md), [Refunds](legal/REFUND.md) and [third-party notices](clipbot/THIRD_PARTY_NOTICES.txt).

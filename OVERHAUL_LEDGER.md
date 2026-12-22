@@ -28,6 +28,17 @@
 
 | F14 | High | Installer | install.ps1 / install.sh | Updating while Clip Studio is open: `uv venv` can't replace the locked python.exe; installer still printed "Done!" | Venv recreated on every run; native-command failures never checked; ffmpeg step output discarded | Close only Clip Studio's own processes first; create the venv only when missing; check every step; run `clip doctor` and require READY; clean failure message | Fixed (verified) | Linux: fresh install exit 0 + doctor READY; upgrade with app running → "Closing Clip Studio…", exit 0, old process gone. Windows: see report |
 
+| F15 | High | Licensing | license.py | A Gumroad outage (5xx/429/HTML page) was read as "key not found" and removed every buyer's license | Non-JSON / server errors fell through to the not-found branch | Server errors and non-JSON raise `Unreachable` → offline grace; only Gumroad's JSON "no" revokes | Fixed (verified) | test_gumroad_outage_keeps_grace |
+| F16 | Medium | Licensing | license.py | A refused 4th computer still burned a seat; re-entering a key on the same PC used another | Use counted before the seat check | Check seats with increment=false first; same-PC re-entry doesn't count; multi-seat quantity honored; product_id must match | Fixed (verified) | test_seats_checked_before_a_use_is_burned, test_same_computer_reactivation_does_not_use_a_seat |
+| F17 | Medium | Posting | posting.py | Scheduled posts untrackable (job_id ignored); TikTok "saved to drafts" reported as posted; a retry could double-post; free-plan limit showed a raw error | Code predated current Upload-Post docs | job_id status, per-platform summary incl. `fallback_to_inbox`, request_id + Idempotency-Key with one retry, 429 message, tiktok_title, Check button on clips | Fixed (verified) | test_posting_summary_and_errors |
+| F18 | Medium | Single instance | studio.main | Opening Clip Studio twice started a second copy writing the same files | No running-instance check | Second launch opens the running copy | Fixed (verified) | test_second_launch_reuses_running_copy |
+| F19 | Medium | Installer (Windows) | install.ps1 | PS 5.1 + `Stop` turns any program stderr into a fatal error; TLS 1.0 default on old Win10; zip Mark-of-the-Web; antivirus-removed uv/ffmpeg; old VC++ runtime crashes the speech engine | Researched failure modes | `Continue` + explicit checks; TLS 1.2 in script and pasted command; Unblock-File; uv/ffmpeg run checks with antivirus message; ctranslate2 import check → VC++ install; shortcut try/catch; HF download timeout | Fixed (Linux-verified; Windows run in report) | |
+
+## Added for launch
+- In-app update banner + one-click update (Windows), "Copy support info", open-source notices page.
+- Uninstaller + Settings › Apps entry. LICENSE (source-available), THIRD_PARTY_NOTICES, legal/ (Terms, Privacy, Refund, Takedown).
+- `tools/launch.py`: fills seller name, email, refund days, Gumroad IDs and links everywhere; `--check` lists what's missing.
+
 ## Golden path (Windows, real video)
 - `python -m clipbot doctor` → READY
 - `python -m clipbot make sample.mp4` (5-min vlog excerpt) → 3 clips ready in 172 s; frames checked: 1080x1920, captions + highlight, audio present

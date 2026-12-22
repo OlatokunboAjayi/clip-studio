@@ -33,13 +33,19 @@ def doctor() -> None:
     import shutil
     from . import product
     ok = True
+    import subprocess
     try:
         product.ensure_ffmpeg()
-        print("ffmpeg   ", shutil.which("ffmpeg") or "MISSING")
+        ff = shutil.which("ffmpeg")
+        v = subprocess.run([ff, "-version"], capture_output=True, text=True, timeout=20).stdout.split("\n")[0] if ff else ""
+        if not v:
+            raise RuntimeError("ffmpeg is there but won't run. Your antivirus may have blocked it: open Windows "
+                               "Security > Protection history, restore ffmpeg, then run the installer again")
+        print("ffmpeg   ", v[:60])
     except Exception as e:  # noqa: BLE001
         ok = False
         print("ffmpeg    MISSING:", e)
-    for mod in ("faster_whisper", "cv2", "numpy", "scipy", "yt_dlp", "requests"):
+    for mod in ("ctranslate2", "faster_whisper", "cv2", "numpy", "scipy", "yt_dlp", "requests"):
         try:
             __import__(mod)
             print(f"{mod:<9} ok")

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import os
 import queue
 import re
 import secrets
@@ -20,7 +21,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import license as lic
-from . import posting, product, sound
+from . import posting, product, sound, updates
 
 D = product.data_dir()
 STARTER = D / "sfx_starter"
@@ -101,6 +102,7 @@ def do_post(cid: str, platforms: list[str], schedule: str | None = None) -> dict
                        platforms, c.get("description", ""), schedule)
     hist = c.get("posts", []) + [{"t": time.strftime("%Y-%m-%d %H:%M"), "platforms": platforms,
                                   "schedule": schedule or "", "request_id": res.get("request_id", ""),
+                                  "job_id": res.get("job_id", ""), "summary": res.get("summary", ""),
                                   "results": res.get("results", {})}]
     return update(CLIPS_F, cid, posts=hist, status="posted" if not schedule else "scheduled")
 
@@ -297,6 +299,14 @@ class H(BaseHTTPRequestHandler):
             return self._file(f) if f.suffix in (".ttf", ".woff2") else self._err("not found", 404)
         if not self._host_ok():
             return
+        if u.path == "/notices":
+            body = (Path(__file__).with_name("THIRD_PARTY_NOTICES.txt")).read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if u.path == "/":
             b = UI.read_bytes()
             self.send_response(200)
@@ -324,6 +334,11 @@ class H(BaseHTTPRequestHandler):
                 return self._err("not found", 404)
             fn = SAFE_NAME.sub("", c["title"])[:60].strip() or c["id"]
             return self._file(Path(c.get("final") or c["raw"]), f"{fn}.mp4" if m.group(1) == "download" else None)
+        if u.path == "/api/update":
+            return self._json(updates.check(force=bool(qs.get("force"))) | {"command": updates.command(),
+                                                                             "one_click": os.name == "nt"})
+        if u.path == "/api/support":
+            return self._json({"text": updates.support_info(jobs())})
         if u.path == "/api/sounds/search":
             q = (qs.get("q") or [""])[0].strip()
             if not q:
@@ -376,6 +391,10 @@ class H(BaseHTTPRequestHandler):
         except ValueError:
             return self._err("bad json")
         try:
+            if u.path == "/api/update/start":
+                if not updates.start_update():
+                    return self._err("Paste the update command into Terminal.")
+                return self._json({"ok": True})
             if u.path == "/api/license":
                 return self._json(lic.activate(b.get("key", "")))
             if u.path == "/api/url":
@@ -396,6 +415,20 @@ class H(BaseHTTPRequestHandler):
                 return self._json({"name": p.name})
             if u.path == "/api/posting/check":
                 return self._json(posting.check(product.load_settings()["uploadpost_key"]))
+            m = re.match(r"^/api/clip/(\w+)/poststatus$", u.path)
+            if m:
+                c = clips().get(m.group(1))
+                if not c or not c.get("posts"):
+                    return self._err("This clip hasn't been posted yet.", 404)
+                last = c["posts"][-1]
+                st = posting.status(product.load_settings()["uploadpost_key"], last.get("request_id", ""),
+                                    last.get("job_id", ""))
+                state = st.get("status", "")
+                last["summary"] = posting.summarize(st) or {
+                    "completed": "Done", "failed": "Upload-Post couldn't post it", "not_found": "Upload-Post has no record of this post",
+                }.get(state, "Still posting… check again in a minute")
+                last["state"] = state
+                return self._json(update(CLIPS_F, c["id"], posts=c["posts"]))
             m = re.match(r"^/api/clip/(\w+)/(remix|title|post|delete)$", u.path)
             if m:
                 cid, act = m.groups()
@@ -459,6 +492,19 @@ def free_port(start: int = 8787) -> int:
     return 0
 
 
+def already_running(ports=range(8787, 8796)) -> str | None:
+    import urllib.request
+    for p in ports:
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{p}/api/state", timeout=0.6) as r:
+                d = json.loads(r.read())
+            if d.get("data_dir") == str(D):
+                return f"http://127.0.0.1:{p}/"
+        except Exception:
+            continue
+    return None
+
+
 def main(open_browser: bool = True) -> None:
     product.ensure_ffmpeg()
     sound.make_starter_pack(STARTER)
@@ -469,6 +515,12 @@ def main(open_browser: bool = True) -> None:
                 j["status"] = "queued"
                 Q.put(j["id"])
         _save(JOBS_F, d)
+    running = already_running()
+    if running:  # a second launch just brings up the one that's open (two copies would fight over files)
+        print(f"\n  Clip Studio is already open: {running}\n")
+        if open_browser:
+            webbrowser.open(running)
+        return
     threading.Thread(target=worker, daemon=True).start()
     port = free_port()
     srv = ThreadingHTTPServer(("127.0.0.1", port), H)

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "clip-studio"
-version = "1.1.0"
+version = "1.2.0"
 description = "Clip Studio: drop a long video, get captioned 9:16 clips with music, posted for you"
 requires-python = ">=3.10,<3.13"
 dependencies = [
@@ -24,4 +24,4 @@ clip = "clipbot.cli:app"
 packages = ["clipbot"]
 
 [tool.setuptools.package-data]
-clipbot = ["ui.html", "assets/fonts/*", "assets/sfx/*"]
+clipbot = ["ui.html", "THIRD_PARTY_NOTICES.txt", "assets/fonts/*", "assets/sfx/*"]

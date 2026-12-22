@@ -7,6 +7,7 @@
 
 - First activation of a key counts one use; more than MAX_DEVICES computers per key is refused.
 - Refunded / charged-back keys and ended memberships stop working at the next re-check.
+- Gumroad being down (5xx/429/non-JSON) never revokes a key; the offline grace applies.
 - Offline: a key verified recently keeps working for GRACE_DAYS.
 Leave every product ID empty to ship a build that needs no key (beta testers).
 """
@@ -49,37 +50,58 @@ def required() -> bool:
     return any(PRODUCTS.values())
 
 
+class Unreachable(requests.RequestException):
+    """Gumroad down or rate-limiting: keep the offline grace instead of revoking the key."""
+
+
+MESSAGES = {"does not exist": "That license key wasn't found. Check you copied the whole key from your purchase email.",
+            "disabled": "This license key has been turned off by the seller. Contact support.",
+            "expired": "Access to this purchase has ended. Contact support."}
+
+
 def _verify_one(pid: str, key: str, count_use: bool) -> dict:
     r = requests.post("https://api.gumroad.com/v2/licenses/verify",
                       data={"product_id": pid, "license_key": key.strip(),
                             "increment_uses_count": "true" if count_use else "false"}, timeout=20)
+    if r.status_code == 429 or r.status_code >= 500:
+        raise Unreachable(f"Gumroad returned {r.status_code}")
     try:
         j = r.json()
     except ValueError:
-        j = {}
-    if not j.get("success"):
-        return {"ok": False, "why": j.get("message") or "That license key wasn't found."}
+        raise Unreachable("Gumroad sent a page that isn't JSON") from None
+    if not j.get("success"):  # bad, disabled and revoked keys come back as 404 + JSON
+        msg = (j.get("message") or "").lower()
+        why = next((v for k, v in MESSAGES.items() if k in msg), MESSAGES["does not exist"])
+        return {"ok": False, "why": why, "missing": "does not exist" in msg or not msg}
     p = j.get("purchase") or {}
-    if p.get("refunded") or p.get("chargebacked") or p.get("disputed"):
+    if p.get("product_id") and p["product_id"] != pid:
+        return {"ok": False, "why": MESSAGES["does not exist"], "missing": True}
+    if p.get("refunded") or p.get("chargebacked") or (p.get("disputed") and not p.get("dispute_won")):
         return {"ok": False, "why": "This license was refunded."}
     if any(p.get(k) for k in ("subscription_ended_at", "subscription_cancelled_at", "subscription_failed_at")):
         return {"ok": False, "why": "Your Unlimited membership isn't active. Renew it on Gumroad."}
-    if count_use and int(j.get("uses", 0)) > MAX_DEVICES:
-        return {"ok": False, "why": f"This key is already active on {MAX_DEVICES} computers."}
-    return {"ok": True, "email": p.get("email", "")}
+    seats = MAX_DEVICES * max(1, int(p.get("quantity") or 1))
+    return {"ok": True, "email": p.get("email", ""), "uses": int(j.get("uses", 0)), "seats": seats}
 
 
 def _which(key: str, count_use: bool) -> dict:
-    """Try the key against each product; return the tier it belongs to."""
-    last = {"ok": False, "why": "That license key wasn't found."}
+    """Try the key against each product; return the tier it belongs to.
+    Seats are checked BEFORE counting a use, so a refused extra computer doesn't burn one."""
+    last = {"ok": False, "why": MESSAGES["does not exist"]}
     for tier, pid in PRODUCTS.items():
         if not pid:
             continue
-        res = _verify_one(pid, key, count_use)
+        res = _verify_one(pid, key, False)
         if res["ok"]:
+            if count_use:
+                if res["uses"] >= res["seats"]:
+                    return {"ok": False, "why": f"This key is already active on {res['seats']} computers. "
+                                                "Contact support to move it to this one."}
+                res = _verify_one(pid, key, True)
+                if not res["ok"]:
+                    return res
             return {**res, "tier": tier}
-        w = res["why"].lower()
-        if not any(s in w for s in ("wasn't found", "not found", "does not exist")):
+        if not res.get("missing"):
             last = res  # a real problem with a key that exists beats "not found"
     return last
 
@@ -98,8 +120,10 @@ def _save(c: dict) -> None:
 def activate(key: str) -> dict:
     if not required():
         return {"ok": True, "tier": "lifetime"}
+    c0 = _load()
+    known = c0.get("machine") == _machine() and key.strip() in c0.get("keys", {})
     try:
-        res = _which(key, count_use=True)
+        res = _which(key, count_use=not known)  # re-entering a key on the same computer doesn't use a seat
     except requests.RequestException:
         return {"ok": False, "why": "Couldn't reach the license server. Check your internet and try again."}
     if res["ok"]:

@@ -14,7 +14,7 @@ from pathlib import Path
 from . import config as cfgmod
 
 APP = "Clip Studio"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 PKG = Path(__file__).resolve().parent
 ASSETS = PKG / "assets"
 

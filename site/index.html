@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Clip Studio · Turn long videos into Shorts on your own computer</title>
-<meta name="description" content="Clip Studio finds the best moments in your streams, podcasts and videos, cuts captioned 9:16 clips with any sound, and posts them to TikTok, Reels, Shorts and X. Runs on your computer. Pay once from $300.">
+<meta name="description" content="Clip Studio for Windows finds the best moments in your streams, podcasts and videos, cuts captioned 9:16 clips with any sound, and posts them to TikTok, Reels, Shorts and X. Runs on your computer. Pay once from $300.">
 <link rel="canonical" href="https://olatokunboajayi.github.io/clip-studio/">
 <meta name="theme-color" content="#0B0B0E">
 <meta property="og:type" content="website">
@@ -17,7 +17,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
  {"@type":"WebSite","@id":"https://olatokunboajayi.github.io/clip-studio/#site","name":"Clip Studio","url":"https://olatokunboajayi.github.io/clip-studio/"},
- {"@type":"SoftwareApplication","name":"Clip Studio","applicationCategory":"MultimediaApplication","operatingSystem":"Windows 10, Windows 11, macOS 12+","softwareVersion":"1.0.0","url":"https://olatokunboajayi.github.io/clip-studio/","downloadUrl":"https://github.com/OlatokunboAjayi/clip-studio/releases/latest","description":"Desktop app that turns long videos into captioned vertical clips with any sound and posts them to social platforms.","offers":[
+ {"@type":"SoftwareApplication","name":"Clip Studio","applicationCategory":"MultimediaApplication","operatingSystem":"Windows 10, Windows 11","softwareVersion":"1.0.0","url":"https://olatokunboajayi.github.io/clip-studio/","downloadUrl":"https://github.com/OlatokunboAjayi/clip-studio/releases/latest","description":"Desktop app that turns long videos into captioned vertical clips with any sound and posts them to social platforms.","offers":[
   {"@type":"Offer","name":"Starter","price":"300","priceCurrency":"USD"},
   {"@type":"Offer","name":"Lifetime","price":"500","priceCurrency":"USD"},
   {"@type":"Offer","name":"Unlimited add-on","price":"100","priceCurrency":"USD","priceSpecification":{"@type":"UnitPriceSpecification","price":"100","priceCurrency":"USD","billingDuration":"P1M"}}]}
@@ -51,7 +51,7 @@
         <a class="btn primary lg" href="#pricing">Get Clip Studio · from $300</a>
         <a class="btn ghost lg" href="#how" data-jump="0.12">See how it works</a>
       </div>
-      <p class="meta">Windows 10/11 and macOS · installs with one line</p>
+      <p class="meta">For Windows 10 and 11 · installs with one line</p>
       <p class="scrollhint" aria-hidden="true">Scroll</p>
     </section>
 
@@ -101,17 +101,17 @@
       <h2 id="h-inst" class="cap">Installed with <em>one</em> line</h2>
       <div class="grid two">
         <div class="card">
-          <h3>Windows · paste in PowerShell</h3>
-          <div class="code"><code id="cmd-win">irm https://raw.githubusercontent.com/OlatokunboAjayi/clip-studio/main/installer/install.ps1 | iex</code><button class="btn ghost xs copy" data-copy="cmd-win" type="button">Copy</button></div>
+          <h3>1 · Open PowerShell</h3>
+          <p>Press the Windows key, type <b>PowerShell</b>, press Enter.</p>
         </div>
         <div class="card">
-          <h3>Mac · paste in Terminal</h3>
-          <div class="code"><code id="cmd-mac">curl -fsSL https://raw.githubusercontent.com/OlatokunboAjayi/clip-studio/main/installer/install.sh | bash</code><button class="btn ghost xs copy" data-copy="cmd-mac" type="button">Copy</button></div>
+          <h3>2 · Paste this, press Enter</h3>
+          <div class="code"><code id="cmd-win">powershell -ExecutionPolicy Bypass -c &quot;[Net.ServicePointManager]::SecurityProtocol=[Net.ServicePointManager]::SecurityProtocol -bor 3072; irm https://raw.githubusercontent.com/OlatokunboAjayi/clip-studio/main/installer/install.ps1 | iex&quot;</code><button class="btn ghost xs copy" data-copy="cmd-win" type="button">Copy</button></div>
         </div>
       </div>
-      <p class="note">It opens in your browser: paste your license key and drop a video. About 2 minutes on normal internet. Prefer a download? <a href="https://github.com/OlatokunboAjayi/clip-studio/releases/latest">Get the zip</a> and double-click Install. <a href="https://github.com/OlatokunboAjayi/clip-studio#readme">Full setup guide</a>.</p>
+      <p class="note">Clip Studio opens in your browser: paste your license key and drop a video. It takes 2 to 15 minutes depending on your internet. Prefer a download? <a href="https://github.com/OlatokunboAjayi/clip-studio/releases/latest">Get the zip</a>, right-click it › Properties › Unblock, extract it, and double-click Install. If Windows shows a blue box, click More info › Run anyway (Clip Studio is new, so Windows doesn't know it yet). <a href="https://github.com/OlatokunboAjayi/clip-studio#readme">Full setup guide</a>.</p>
       <div class="grid two">
-        <div class="card"><h3>What you need</h3><p>Windows 10 or 11, or macOS 12 or newer. 8 GB of memory and about 2 GB of free space. Internet for the install and for posting.</p></div>
+        <div class="card"><h3>What you need</h3><p>64-bit Windows 10 or 11, a processor from about 2012 or newer, 8 GB of memory and about 3 GB of free space. Internet for the install, the first run (a one-time 480 MB speech model) and posting. Mac: coming soon.</p></div>
         <div class="card"><h3>To post automatically</h3><p>Clip Studio posts through Upload-Post, so your accounts stay in your hands. Their free plan covers 10 posts a month; TikTok posting needs their paid plan. You can always download clips and post them yourself for free.</p></div>
       </div>
       <p class="sr-only" aria-live="polite" id="copied"></p>
@@ -124,20 +124,20 @@
         <div class="card plan">
           <h3>Starter</h3>
           <p class="price">$300 <small>once</small></p>
-          <p>40 clips a month, every feature, up to 3 computers.</p>
+          <p>40 clips a month, every feature, up to 3 computers. Includes all 1.x updates.</p>
           <a class="btn ghost md" data-plan="starter" href="https://github.com/OlatokunboAjayi/clip-studio#plans">Get Starter</a>
         </div>
         <div class="card plan featured">
           <p class="chip">Best value</p>
           <h3>Lifetime</h3>
           <p class="price">$500 <small>once</small></p>
-          <p>Unlimited clips forever, every feature, up to 3 computers.</p>
+          <p>No clip limit, every feature, up to 3 computers. Includes all 1.x updates.</p>
           <a class="btn primary md" data-plan="lifetime" href="https://github.com/OlatokunboAjayi/clip-studio#plans">Get Lifetime</a>
         </div>
         <div class="card plan">
           <h3>Unlimited add-on</h3>
           <p class="price">$100 <small>/ month</small></p>
-          <p>Already on Starter? Remove the 40-clip limit. Cancel anytime.</p>
+          <p>Already on Starter? Remove the 40-clip limit. Renews monthly at $100 until you cancel; cancel anytime in your Gumroad library.</p>
           <a class="btn ghost md" data-plan="unlimited" href="https://github.com/OlatokunboAjayi/clip-studio#plans">Add Unlimited</a>
         </div>
       </div>
@@ -147,11 +147,13 @@
       <p class="eyebrow"><i></i>Questions</p>
       <h2 id="h-faq" class="cap">Good <em>questions</em></h2>
       <div class="faq">
+        <details><summary>Does it work on Mac?</summary><p>Not yet. Clip Studio is for Windows 10 and 11 right now. Mac is coming.</p></details>
         <details><summary>Is there a monthly fee?</summary><p>Only if you want it. Starter and Lifetime are one payment. Unlimited is an optional $100 a month add-on for Starter owners.</p></details>
-        <details><summary>Can I use any sound?</summary><p>Yes. Paste a link to a sound or video, or add a file. Some platforms mute or claim clips that use copyrighted songs.</p></details>
+        <details><summary>Can I use any sound?</summary><p>You can add any sound from a link or a file. Use sounds you have the right to use: platforms can mute, remove or claim clips with copyrighted songs.</p></details>
         <details><summary>Can I clip other people's streams?</summary><p>Only with their permission, for example through a creator's clipping program. Clip Studio asks you to confirm before it clips.</p></details>
         <details><summary>How many computers?</summary><p>One license works on up to 3 of your own computers.</p></details>
         <details><summary>How long does a video take?</summary><p>It depends on your computer. Clip Studio works in the background while you do other things.</p></details>
+        <details><summary>My antivirus blocked something. Is it safe?</summary><p>Some antivirus apps are wary of new programs and of FFmpeg, the video tool Clip Studio uses. Restore the file from Windows Security › Protection history and run the installer again. Don't turn your antivirus off.</p></details>
         <details><summary>Does my video get uploaded anywhere?</summary><p>No. Clipping happens on your computer. Videos only leave it when you post them.</p></details>
       </div>
     </section>

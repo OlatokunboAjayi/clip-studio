@@ -140,6 +140,7 @@ code{font:13px var(--f-mono);color:var(--text-2);word-break:break-all}
 dialog{margin:auto;background:var(--ink-900);color:var(--text);border:1px solid var(--line-strong);border-radius:var(--r-lg);padding:28px;width:min(540px,92vw);max-height:90vh;overflow:auto}
 dialog::backdrop{background:rgba(5,5,7,.72);backdrop-filter:blur(4px)}
 dialog .cap{font-size:40px;margin-bottom:8px}dialog .foot{display:flex;justify-content:flex-end;gap:12px;margin-top:24px}
+.upd{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#1a1906;border:1px solid rgba(255,230,0,.45);border-radius:var(--r-lg);padding:14px 18px;margin-bottom:28px}.upd b{color:var(--yellow)}.upd .grow{flex:1;min-width:200px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);opacity:0;visibility:hidden;z-index:50;max-width:min(560px,92vw);background:var(--ink-850);border:1px solid var(--line-strong);border-radius:var(--r-md);padding:12px 18px;font-weight:600;transition:opacity var(--t-base),transform var(--t-base),visibility 0s var(--t-base)}
 .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity var(--t-base),transform var(--t-base)}.toast.bad{border-color:var(--bad)}
 
@@ -191,6 +192,8 @@ dialog .cap{font-size:40px;margin-bottom:8px}dialog .foot{display:flex;justify-c
   </aside>
 
   <main id="main">
+    <div class="upd" id="upd" hidden role="region" aria-label="Update available"><div class="grow"><b>Clip Studio <span id="updV"></span> is out.</b> <span class="muted" id="updNotes"></span></div>
+      <button class="btn primary sm" id="updGo" type="button">Update now</button><button class="btn quiet sm icon" id="updX" type="button" aria-label="Hide for now"><svg class="i"><use href="#i-x"/></svg></button></div>
     <div class="topbar"><div class="logo">CLIP<em>.</em><span>STUDIO</span></div><span class="chip" id="topPlan"></span></div>
 
     <!-- CREATE -->
@@ -312,7 +315,8 @@ dialog .cap{font-size:40px;margin-bottom:8px}dialog .foot{display:flex;justify-c
           <p class="muted" style="margin-top:4px">Clip Studio works free without this. Add an Anthropic API key and it also looks at the video frames to pick stronger openings, for a few cents per video.</p>
           <label class="field"><span>Anthropic API key</span><input type="password" id="aiKey" placeholder="sk-ant-…" autocomplete="off"></label>
           <div class="row" style="margin-top:20px"><button class="btn primary" type="submit">Save</button><span class="msg" id="aiMsg" role="status"></span></div>
-          <p class="muted" style="margin-top:24px">Your files: <code id="dataDir"></code><br>Version <span id="ver"></span></p>
+          <p class="muted" style="margin-top:24px">Your files: <code id="dataDir"></code><br>Version <span id="ver"></span> · <span id="verState">checking for updates…</span></p>
+          <div class="row" style="margin-top:12px"><button class="btn ghost sm" id="supportBtn" type="button">Copy support info</button><button class="btn quiet sm" id="checkUpd" type="button">Check for updates</button><a class="btn quiet sm" href="/notices" target="_blank" rel="noopener">Open-source notices</a></div>
         </form>
       </div>
     </section>
@@ -346,6 +350,13 @@ dialog .cap{font-size:40px;margin-bottom:8px}dialog .foot{display:flex;justify-c
   <label class="check"><input type="checkbox" id="mxSfx"><span>Sound effects</span></label>
   <div class="row" id="mxSfxRow" style="margin-top:8px"><label class="field" style="flex:1;margin:0"><span>On the hook</span><select id="mxHook"></select></label><label class="field" style="flex:1;margin:0"><span>On the big moment</span><select id="mxPeak"></select></label></div>
   <div class="foot"><button class="btn quiet" data-close type="button">Cancel</button><button class="btn primary" id="mxGo" type="button">Apply</button></div>
+</dialog>
+
+<dialog id="updDlg" aria-labelledby="updH">
+  <h2 class="cap" id="updH">Update <em>Clip</em> Studio</h2>
+  <p class="muted">Paste this into Terminal and press Return. Your clips and settings stay.</p>
+  <div class="row" style="margin-top:16px"><code id="updCmd" style="flex:1;background:var(--ink-850);padding:12px;border-radius:var(--r-sm)"></code><button class="btn ghost sm" id="updCopy" type="button">Copy</button></div>
+  <div class="foot"><button class="btn quiet" data-close type="button">Close</button></div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -409,7 +420,7 @@ function renderJobs(){
       ${failed&&j.log?.length?`<details><summary>Details</summary><pre>${esc(j.log.slice(-12).join('\n'))}</pre></details>`:''}</article>`}).join('')}
 
 /* ---------- clips (rebuilt only when they change; never while editing) ---------- */
-function clipSig(){return filter+'|'+S.clips.map(c=>[c.id,c.v,c.status,c.title,c.music,(c.posts||[]).length].join(',')).join(';')}
+function clipSig(){return filter+'|'+S.clips.map(c=>[c.id,c.v,c.status,c.title,c.music,(c.posts||[]).length,(c.posts||[]).at(-1)?.summary].join(',')).join(';')}
 function renderClips(force){
   const ns=clipSig();if(!force&&ns===sig.clips)return;
   if(!force&&document.activeElement?.closest('#clips textarea')){return}
@@ -425,6 +436,7 @@ function renderClips(force){
         <textarea id="t-${esc(c.id)}" data-title="${esc(c.id)}" maxlength="200">${esc(c.title)}</textarea>
         <div class="chips"><span class="chip">${esc(c.dur)}s</span>${c.music?`<span class="chip" title="${esc(c.music)}">♪ ${esc(c.music.length>22?c.music.slice(0,21)+'…':c.music)}${c.sound_only?' · only':''}</span>`:''}${c.sfx?'<span class="chip">FX</span>':''}${posted?`<span class="chip y">${esc(c.status)}</span>`:''}</div>
         <p class="meta">${esc(c.source||'')}${c.created?' · '+esc(c.created):''}</p>
+        ${posted?`<p class="meta">${esc((c.posts.at(-1).summary)||'Sent to Upload-Post')} <button class="btn quiet sm" data-act="poststatus" data-id="${esc(c.id)}" type="button">Check</button></p>`:''}
         <div class="acts">
           <a class="btn ghost sm" href="/download/${esc(c.id)}" download>${icon('down')}Save</a>
           <button class="btn ghost sm" data-act="mix" data-id="${esc(c.id)}" type="button">${icon('music')}Sound</button>
@@ -482,7 +494,10 @@ $('#postForm').onsubmit=async e=>{e.preventDefault();const body={uploadpost_user
   if($('#upKey').value.trim())body.uploadpost_key=$('#upKey').value.trim();
   if(!await saveGroup(e.target,body,'#postMsg','Saved. Testing…'))return;$('#upKey').value='';
   try{const r=await post('/api/posting/check');const pr=r.profiles.find(p=>p.name===body.uploadpost_user);
-    msg('#postMsg',pr?`Connected: ${pr.connected.join(', ')||'no accounts linked to this profile yet'}`:r.profiles.length?`Key works. Profiles on it: ${r.profiles.map(p=>p.name).join(', ')}`:'Key works.',1)}
+    let t=pr?`Connected: ${pr.connected.map(pn).join(', ')||'no accounts linked to this profile yet'}`:r.profiles.length?`Key works, but there's no profile called "${body.uploadpost_user}". Profiles on it: ${r.profiles.map(p=>p.name).join(', ')}`:'Key works.';
+    if(pr&&pr.reconnect?.length)t+=`. Reconnect ${pr.reconnect.map(pn).join(', ')} on upload-post.com`;
+    if(r.free&&body.platforms.includes('tiktok'))t+='. Note: the free Upload-Post plan can\u2019t post to TikTok';
+    msg('#postMsg',t,!!pr)}
   catch(x){msg('#postMsg',x.message)}};
 $('#clipForm').onsubmit=e=>{e.preventDefault();saveGroup(e.target,{clips_per_video:+$('#cpv').value,min_seconds:+$('#mins').value,max_seconds:+$('#maxs').value,caption_color:$('#capColor').value,whisper_model:$('#model').value},'#clipMsg','Saved. Used on your next video.')};
 $('#soundForm').onsubmit=e=>{e.preventDefault();saveGroup(e.target,{music_track:$('#defTrack').value,sound_only:$('#soundOnly').checked,music_volume:+$('#vol').value,sfx:$('#sfxOn').checked},'#soundMsg','Saved. Used on new clips.')};
@@ -522,7 +537,7 @@ function openPost(id){if(!S.posting_ready){toast('Connect posting in Settings fi
 $('#postMode').onchange=e=>$('#postWhenF').hidden=e.target.value!=='later';
 $('#postGo').onclick=async()=>{const plats=$$('#postPlats input:checked').map(i=>i.value);if(!plats.length){toast('Pick at least one platform.',1);return}
   let when=null;if($('#postMode').value==='later'){if(!$('#postWhen').value){toast('Pick a date and time.',1);return}const d=new Date($('#postWhen').value);if(d<new Date()){toast('Pick a time in the future.',1);return}when=d.toISOString()}
-  try{await busy($('#postGo'),'Posting…',()=>post(`/api/clip/${curClip}/post`,{platforms:plats,schedule:when}));$('#postDlg').close();toast(when?'Scheduled.':'Posted. It can take a minute to show up.');load()}catch(e){toast(e.message,1)}};
+  try{await busy($('#postGo'),'Posting…',()=>post(`/api/clip/${curClip}/post`,{platforms:plats,schedule:when}));$('#postDlg').close();toast(when?'Scheduled.':'Sent. Press Check on the clip in a minute to see how it went.');load()}catch(e){toast(e.message,1)}};
 
 function trackOptions(sel){return['<option value="">Original sound only</option>',...S.library.music.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`)].join('')}
 function openMix(id){curClip=id;const c=S.clips.find(x=>x.id===id),lib=S.library;
@@ -546,16 +561,32 @@ document.addEventListener('click',async e=>{const g=e.target.closest('[data-go]'
     if(act==='post')return openPost(id);
     if(act==='delclip'){if(!confirm('Delete this clip? This can\u2019t be undone.'))return;await post(`/api/clip/${id}/delete`);sig.clips='';toast('Clip deleted.');return load()}
     if(act==='delaudio'){if(!confirm(`Remove ${name}?`))return;await post(`/api/${kind}/delete`,{name});sig.lib='';return load()}
+    if(act==='poststatus'){const r=await busy(b,'Checking…',()=>post(`/api/clip/${id}/poststatus`));toast(r.posts.at(-1).summary);sig.clips='';return load()}
     if(act==='retry'){await post(`/api/job/${id}/retry`);toast('Trying again.');return load()}
     if(act==='remove'){await post(`/api/job/${id}/remove`);return load()}
     if(act==='addfound'){await busy(b,'Adding…',()=>post('/api/music/link',{url}));b.textContent='Added';b.disabled=true;toast('Added. Pick it on a clip with Sound.');sig.lib='';return load()}
   }catch(x){toast(x.message,1)}});
 
+/* ---------- updates + support ---------- */
+let UPD=null;
+async function checkUpdates(force){try{UPD=await api('/api/update'+(force?'?force=1':''))}catch(e){$('#verState').textContent='couldn\u2019t check for updates';return}
+  $('#verState').textContent=UPD.available?`${UPD.latest} is available`:'up to date';
+  let hidden=false;try{hidden=sessionStorage.getItem('updHide')===UPD.latest}catch(e){}
+  $('#upd').hidden=!UPD.available||hidden;$('#updV').textContent=UPD.latest;
+  $('#updNotes').textContent=(UPD.notes||'').split('\n')[0].slice(0,140);if(force&&!UPD.available)toast('You\u2019re on the latest version.')}
+$('#updX').onclick=()=>{$('#upd').hidden=true;try{sessionStorage.setItem('updHide',UPD.latest)}catch(e){}};
+$('#updGo').onclick=async()=>{if(!UPD)return;if(S&&S.jobs.some(j=>j.status==='running')&&!confirm('A video is being clipped. Updating restarts Clip Studio and that video starts over. Update anyway?'))return;
+  if(UPD.one_click){try{await post('/api/update/start');toast('Updating. Clip Studio will close and reopen in a minute or two.');$('#updGo').disabled=true}catch(e){toast(e.message,1)}}
+  else{$('#updCmd').textContent=UPD.command;$('#updDlg').showModal()}};
+$('#updCopy').onclick=async()=>{try{await navigator.clipboard.writeText(UPD.command);toast('Copied.')}catch(e){toast('Select the text and copy it.',1)}};
+$('#checkUpd').onclick=()=>checkUpdates(true);
+$('#supportBtn').onclick=async()=>{try{const r=await api('/api/support');await navigator.clipboard.writeText(r.text);toast('Support info copied. Paste it in your message to support.')}catch(e){toast(e.message||'Couldn\u2019t copy.',1)}};
+
 /* ---------- start ---------- */
 api('/api/sounds/search?q=').then(r=>{$('#presets').innerHTML=r.presets.map(p=>`<button class="chip" type="button" data-preset="${esc(p)}">${esc(p)}</button>`).join('')}).catch(()=>{});
 $('#presets').onclick=e=>{const p=e.target.closest('[data-preset]');if(p)search(p.dataset.preset)};
 const start=location.hash.slice(1);if(['create','clips','sounds','settings'].includes(start))show(start);
-load();
+load();checkUpdates(false);
 </script>
 </body>
 </html>

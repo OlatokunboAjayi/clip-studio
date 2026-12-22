@@ -1,0 +1,16 @@
+Clip Studio uses these third-party components. Each keeps its own license.
+
+FFmpeg (https://ffmpeg.org) - LGPL v2.1+ / GPL v2+ depending on the build.
+  Clip Studio does not include FFmpeg. The installer downloads a separate, unmodified
+  build from gyan.dev (Windows), Martin Riedl (macOS) or johnvansickle.com (Linux) and runs it
+  as a separate program. Source code: https://ffmpeg.org/download.html
+  FFmpeg is a trademark of Fabrice Bellard. Clip Studio is not affiliated with FFmpeg.
+yt-dlp (https://github.com/yt-dlp/yt-dlp) - The Unlicense.
+faster-whisper (https://github.com/SYSTRAN/faster-whisper) - MIT License.
+Whisper models (OpenAI, via Hugging Face) - MIT License.
+CTranslate2 (https://github.com/OpenNMT/CTranslate2) - MIT License.
+OpenCV (https://opencv.org) - Apache License 2.0.
+NumPy - BSD 3-Clause. SciPy - BSD 3-Clause. Requests - Apache License 2.0. PyYAML - MIT License.
+Anton font (Vernon Adams) - SIL Open Font License 1.1, see assets/fonts/OFL.txt.
+Inter font (The Inter Project Authors) - SIL Open Font License 1.1, see assets/fonts/Inter-OFL.txt.
+uv (Astral, used by the installer) - MIT / Apache 2.0.

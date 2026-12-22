@@ -34,6 +34,8 @@
 | F18 | Medium | Single instance | studio.main | Opening Clip Studio twice started a second copy writing the same files | No running-instance check | Second launch opens the running copy | Fixed (verified) | test_second_launch_reuses_running_copy |
 | F19 | Medium | Installer (Windows) | install.ps1 | PS 5.1 + `Stop` turns any program stderr into a fatal error; TLS 1.0 default on old Win10; zip Mark-of-the-Web; antivirus-removed uv/ffmpeg; old VC++ runtime crashes the speech engine | Researched failure modes | `Continue` + explicit checks; TLS 1.2 in script and pasted command; Unblock-File; uv/ffmpeg run checks with antivirus message; ctranslate2 import check → VC++ install; shortcut try/catch; HF download timeout | Fixed (Linux-verified; Windows run in report) | |
 
+| F20 | Medium | Installer / uninstaller | uninstall.ps1, install.ps1 | Uninstall then immediate reinstall failed: the app folder was deleted in the background after "uninstalled", and a half-removed `.venv` blocked `uv venv` | Deferred delete; venv only created when python.exe missing, without `--clear` | Delete synchronously before reporting done; rebuild a broken venv; `uv venv --clear` | Fixed (verified) | Windows: install → uninstall (data kept, 22 files) → reinstall → READY; leftover venv without python.exe → install → READY |
+
 ## Added for launch
 - In-app update banner + one-click update (Windows), "Copy support info", open-source notices page.
 - Uninstaller + Settings › Apps entry. LICENSE (source-available), THIRD_PARTY_NOTICES, legal/ (Terms, Privacy, Refund, Takedown).

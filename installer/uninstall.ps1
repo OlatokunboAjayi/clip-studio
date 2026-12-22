@@ -25,8 +25,11 @@ elseif (-not $env:CLIP_UNINSTALL_QUIET) {
 if (-not $keep) { Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue; Write-Host '  Deleted your clips and settings.' }
 else { Write-Host "  Kept your clips and settings in $data" }
 
-# The app folder holds this script, so remove it from a separate process after we exit.
-$cmd = "Start-Sleep -Seconds 2; Remove-Item -LiteralPath '$app' -Recurse -Force -ErrorAction SilentlyContinue"
-Start-Process powershell -ArgumentList '-NoProfile', '-WindowStyle', 'Hidden', '-Command', $cmd -WindowStyle Hidden
+# PowerShell has already read this script into memory, so the folder holding it can be removed right away.
+# Done before we say "uninstalled", so an immediate reinstall can't race a half-deleted folder.
+Write-Host '  Removing the app...'
+Remove-Item -LiteralPath $app -Recurse -Force -ErrorAction SilentlyContinue
+if (Test-Path $app) { Start-Sleep -Seconds 2; Remove-Item -LiteralPath $app -Recurse -Force -ErrorAction SilentlyContinue }
+if (Test-Path $app) { Write-Host "  Some files are in use. Restart your PC and delete $app" -ForegroundColor DarkYellow }
 Write-Host "`n  Clip Studio is uninstalled.`n" -ForegroundColor Green
 if (-not $env:CLIP_UNINSTALL_QUIET) { Start-Sleep -Seconds 3 }

@@ -28,7 +28,7 @@ cp -R "$SRC/clipbot" "$SRC/pyproject.toml" "$APP/"
 echo "  [3/4] Installing (about 300 MB: 2 minutes on fast internet, up to 15 on slow Wi-Fi)..."
 export UV_HTTP_TIMEOUT=300 UV_CONCURRENT_DOWNLOADS=4
 if [ ! -x "$APP/.venv/bin/python" ]; then
-  uv venv "$APP/.venv" --python 3.12 --quiet || { echo "  Could not set up Python. Run this again."; exit 1; }
+  uv venv "$APP/.venv" --python 3.12 --quiet --clear || { echo "  Could not set up Python. Run this again."; exit 1; }
 fi
 for i in 1 2 3; do
   uv pip install --python "$APP/.venv/bin/python" "$APP" --quiet && break

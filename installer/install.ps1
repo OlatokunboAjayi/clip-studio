@@ -52,8 +52,11 @@ Step 3 'Installing (about 300 MB: 2 minutes on fast internet, up to 15 on slow W
 $env:UV_HTTP_TIMEOUT = '300'
 $env:UV_CONCURRENT_DOWNLOADS = '4'
 $py = Join-Path $app '.venv\Scripts\python.exe'
+if ((Test-Path $py) -and ((Start-Process $py -ArgumentList '-c', 'import sys' -NoNewWindow -Wait -PassThru).ExitCode -ne 0)) {
+    Remove-Item (Join-Path $app '.venv') -Recurse -Force -ErrorAction SilentlyContinue   # broken or half-removed: rebuild it
+}
 if (-not (Test-Path $py)) {
-    uv venv (Join-Path $app '.venv') --python 3.12 --quiet
+    uv venv (Join-Path $app '.venv') --python 3.12 --quiet --clear   # --clear: replace a leftover half-removed folder
     Native 'Could not set up Python. Restart your computer and run the installer again.'
 }
 $ok = $false

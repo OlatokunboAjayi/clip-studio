@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "clip-studio"
-version = "1.2.0"
+version = "1.2.1"
 description = "Clip Studio: drop a long video, get captioned 9:16 clips with music, posted for you"
 requires-python = ">=3.10,<3.13"
 dependencies = [

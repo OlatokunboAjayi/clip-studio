@@ -107,7 +107,11 @@ def test_posting_summary_and_errors(monkeypatch, tmp_path):
 
 def test_update_check_offline_is_quiet(monkeypatch):
     from clipbot import updates
-    monkeypatch.setattr(updates.urllib.request, "urlopen", lambda *a, **k: (_ for _ in ()).throw(OSError("offline")))
+    monkeypatch.setattr(updates, "_latest_tag", lambda: "")
     r = updates.check(force=True)
     assert r["available"] is False and r["current"]
+    monkeypatch.setattr(updates, "_latest_tag", lambda: "v9.0.0")
+    monkeypatch.setattr(updates.urllib.request, "urlopen", lambda *a, **k: (_ for _ in ()).throw(OSError("rate limited")))
+    r = updates.check(force=True)
+    assert r["available"] is True and r["latest"] == "9.0.0"  # works even when the API is rate-limited
     assert updates._ver("v1.10.0") > updates._ver("1.9.9")

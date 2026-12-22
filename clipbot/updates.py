@@ -9,6 +9,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
 import urllib.request
 
 from . import product
@@ -35,18 +36,41 @@ def check(force: bool = False, ttl: float = 6 * 3600) -> dict:
         if not force and _cache["data"] and time.time() - _cache["t"] < ttl:
             return _cache["data"]
         res = {"current": product.VERSION, "latest": product.VERSION, "available": False, "notes": "", "url": ""}
-        try:
-            req = urllib.request.Request(LATEST, headers={"Accept": "application/vnd.github+json",
-                                                          "User-Agent": f"ClipStudio/{product.VERSION}"})
-            with urllib.request.urlopen(req, timeout=8) as r:
-                d = json.loads(r.read())
-            tag = d.get("tag_name") or ""
-            res.update(latest=tag.lstrip("vV") or product.VERSION, notes=(d.get("body") or "")[:600],
-                       url=d.get("html_url") or "", available=_ver(tag) > _ver(product.VERSION))
-        except Exception:
-            pass
+        tag, notes, url = _latest_tag(), "", f"https://github.com/{REPO}/releases/latest"
+        if tag and _ver(tag) > _ver(product.VERSION):
+            try:  # release notes are a nice-to-have; the API is rate-limited per network, so never depend on it
+                req = urllib.request.Request(LATEST, headers={"Accept": "application/vnd.github+json",
+                                                              "User-Agent": f"ClipStudio/{product.VERSION}"})
+                with urllib.request.urlopen(req, timeout=8) as r:
+                    notes = (json.loads(r.read()).get("body") or "")[:600]
+            except Exception:
+                pass
+        if tag:
+            res.update(latest=tag.lstrip("vV"), notes=notes, url=url, available=_ver(tag) > _ver(product.VERSION))
         _cache.update(t=time.time(), data=res)
         return res
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):
+        return None
+
+
+def _latest_tag() -> str:
+    """github.com/<repo>/releases/latest redirects to .../releases/tag/<tag>. Not API-rate-limited."""
+    try:
+        opener = urllib.request.build_opener(_NoRedirect)
+        req = urllib.request.Request(f"https://github.com/{REPO}/releases/latest", method="HEAD",
+                                     headers={"User-Agent": f"ClipStudio/{product.VERSION}"})
+        try:
+            opener.open(req, timeout=8)
+        except urllib.error.HTTPError as e:  # 301/302 surface here because redirects are disabled
+            loc = e.headers.get("Location", "")
+            if "/releases/tag/" in loc:
+                return loc.rsplit("/releases/tag/", 1)[1].split("?")[0]
+    except Exception:
+        pass
+    return ""
 
 
 def command() -> str:
